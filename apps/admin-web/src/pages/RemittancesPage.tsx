@@ -232,9 +232,7 @@ export const RemittancesPage: React.FC = () => {
                     <div className="font-mono font-medium text-slate-800">
                       {selectedRemittance.paymentProofDoc}
                     </div>
-                    <div className="mt-2 text-slate-500">
-                      Attached transfer receipt verified against sender KYC profile.
-                    </div>
+                    <div className="mt-2 text-slate-500">Attachment provided by the sender.</div>
                   </div>
                 ) : (
                   <div className="p-3 bg-slate-50 rounded border border-slate-200 text-slate-500 italic">
@@ -252,7 +250,7 @@ export const RemittancesPage: React.FC = () => {
                   <div className="p-3 bg-[#00c2c7]/10 rounded border border-[#00c2c7]/30 text-[#001f5b]">
                     <div className="font-semibold">Statement Match Confirmed</div>
                     <div className="font-mono text-xs mt-1">
-                      Ref: {selectedRemittance.bankStatementRef || 'BNP-CLEARED-8821'}
+                      Ref: {selectedRemittance.bankStatementRef || 'Not available'}
                     </div>
                   </div>
                 ) : (

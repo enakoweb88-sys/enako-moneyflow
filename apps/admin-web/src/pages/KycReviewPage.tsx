@@ -215,8 +215,7 @@ export const KycReviewPage: React.FC = () => {
                       </button>
                     </div>
                     <div className="py-6 px-4 text-center bg-slate-50 mt-2 rounded border border-slate-200 font-mono text-slate-600">
-                      [Document Viewer: Verified Watermark — Authenticity Check Passed for{' '}
-                      {viewingDoc}]
+                      Preview unavailable for {viewingDoc}.
                     </div>
                   </div>
                 )}

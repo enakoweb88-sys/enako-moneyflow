@@ -95,11 +95,13 @@ export const DashboardPage = () => {
               Available balance
             </p>
             <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500">
-              LIVE API
+              {wallet ? "XAF" : "Unavailable"}
             </span>
           </div>
           <p className="money-number mt-8 text-4xl font-bold tracking-[-.04em] text-[#102544]">
-            {wallet.balance.toLocaleString()} {wallet.currency}
+            {wallet
+              ? wallet.available.toLocaleString() + " " + wallet.currency
+              : "—"}
           </p>
           <p className="mt-3 text-xs leading-5 text-slate-500">
             Balances appear as soon as your wallet is activated.

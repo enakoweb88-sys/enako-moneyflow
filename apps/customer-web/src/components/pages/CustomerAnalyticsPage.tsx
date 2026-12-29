@@ -93,6 +93,7 @@ export const CustomerAnalyticsPage: React.FC = () => {
               </h2>
             </div>
             <button
+              disabled={!activities.length}
               onClick={exportReport}
               className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#aa5256]"
             >
@@ -101,43 +102,16 @@ export const CustomerAnalyticsPage: React.FC = () => {
           </div>
           <div className="relative mt-8 h-64 overflow-hidden bg-gradient-to-b from-[#fff8f4] to-white">
             <div className="analytics-grid" />
-            {activities.length ? (
-              <svg
-                viewBox="0 0 600 220"
-                className="absolute inset-0 h-full w-full"
-                preserveAspectRatio="none"
-                aria-label="Transaction flow trend"
-              >
-                <defs>
-                  <linearGradient id="flow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#ef7775" stopOpacity=".35" />
-                    <stop offset="1" stopColor="#ef7775" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0 175 C90 165 115 90 200 120 S330 190 405 92 S520 76 600 38 L600 220 L0 220Z"
-                  fill="url(#flow)"
-                />
-                <path
-                  d="M0 175 C90 165 115 90 200 120 S330 190 405 92 S520 76 600 38"
-                  fill="none"
-                  stroke="#d96264"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            ) : (
-              <div className="absolute inset-0 grid place-items-center text-center">
-                <div>
-                  <p className="text-sm font-bold text-slate-700">
-                    Waiting for your first completed transaction.
-                  </p>
-                  <p className="mt-2 text-xs text-slate-500">
-                    The live flow curve will build automatically as funds move.
-                  </p>
-                </div>
+            <div className="absolute inset-0 grid place-items-center text-center">
+              <div>
+                <p className="text-sm font-bold text-slate-700">
+                  Waiting for your first completed transaction.
+                </p>
+                <p className="mt-2 text-xs text-slate-500">
+                  No transaction history is available.
+                </p>
               </div>
-            )}
+            </div>
             <div className="analytics-scan" />
           </div>
         </div>
@@ -147,7 +121,7 @@ export const CustomerAnalyticsPage: React.FC = () => {
             Current position
           </p>
           <p className="money-number mt-6 text-4xl font-bold tracking-[-.045em] text-[#25201f]">
-            {formatMoney(wallet.available, "XAF")}
+            {wallet ? formatMoney(wallet.available, "XAF") : "—"}
           </p>
           <p className="mt-2 text-xs text-[#75645e]">Available to move now</p>
           <div className="mt-8 border-t border-[#e4d0c7]">

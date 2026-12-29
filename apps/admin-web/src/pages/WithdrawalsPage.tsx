@@ -13,7 +13,6 @@ export const WithdrawalsPage: React.FC = () => {
 
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [selectedWithdrawal, setSelectedWithdrawal] = useState<Withdrawal | null>(null)
-  const [isQuerying, setIsQuerying] = useState(false)
 
   const filteredWithdrawals = useMemo(() => {
     if (statusFilter === 'ALL') return withdrawals
@@ -39,17 +38,11 @@ export const WithdrawalsPage: React.FC = () => {
   }
 
   const handleQueryProvider = () => {
-    setIsQuerying(true)
-    setTimeout(() => {
-      setIsQuerying(false)
-      toast.success(
-        'Provider Gateway Switch queried: Status remains UNCONFIRMED in aggregator ledger.'
-      )
-    }, 1200)
+    toast.info('Provider status is unavailable until the gateway is connected.')
   }
 
   const handleSendManualReview = () => {
-    toast.success('Disbursement flagged and escalated to Treasury Manual Review team.')
+    toast.info('Manual review is not connected.')
     setSelectedWithdrawal(null)
   }
 
@@ -249,11 +242,11 @@ export const WithdrawalsPage: React.FC = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={isQuerying}
+                    disabled
                     onClick={handleQueryProvider}
                     className="bg-white border-amber-300 text-amber-900 hover:bg-amber-100"
                   >
-                    {isQuerying ? 'Querying Switch...' : 'Query Provider Status'}
+                    Query Provider Status
                   </Button>
                   <Button
                     variant="default"

@@ -11,34 +11,32 @@ import { useMock } from '@/mock/MockContext'
 
 interface DashboardPageProps {
   onNavigate: (navId: string) => void
-  showSetupGuide?: boolean
-  onToggleSetupGuide?: () => void
 }
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onToggleSetupGuide }) => {
-  const { kpis, urgentItems, currentUser, isNavAllowed } = useMock()
+export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
+  const { urgentItems, currentUser, isNavAllowed } = useMock()
   const metrics = [
     {
       label: 'Remittance volume today',
-      value: `${kpis.remittanceVolumeToday.toLocaleString()} XAF`,
+      value: '—',
       icon: Landmark,
       tone: 'bg-[#d8eee7] text-[#246854]',
     },
     {
       label: 'Withdrawal volume today',
-      value: `${kpis.withdrawalVolumeToday.toLocaleString()} XAF`,
+      value: '—',
       icon: ArrowUpRight,
       tone: 'bg-[#ffd9cf] text-[#a9484e]',
     },
     {
       label: 'Pending approvals',
-      value: String(kpis.pendingApprovals),
+      value: '—',
       icon: ClipboardCheck,
       tone: 'bg-[#fff0ce] text-[#845518]',
     },
     {
       label: 'Open reconciliation items',
-      value: String(kpis.openReconciliationItems),
+      value: '—',
       icon: ShieldCheck,
       tone: 'bg-[#dfe6f6] text-[#385788]',
     },
@@ -55,7 +53,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onTogg
             Welcome back{firstName && ', ' + firstName}.
           </h1>
           <p className="mt-4 max-w-md text-sm leading-6 text-[#6f625d]">
-            Review today’s transfers, check outstanding approvals and follow up on reconciliation.
+            Use the staff menu to access the tools available to your role.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {isNavAllowed('customers') && (
@@ -63,9 +61,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onTogg
                 View customers <ArrowRight size={16} />
               </button>
             )}
-            <button className="mf-secondary" onClick={onToggleSetupGuide}>
-              Open setup guide
-            </button>
           </div>
         </div>
         <div className="mf-illustration">

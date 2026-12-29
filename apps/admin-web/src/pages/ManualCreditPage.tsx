@@ -40,7 +40,7 @@ export const ManualCreditPage: React.FC = () => {
       currency,
       amount: numericAmount,
       exchangeRate: parseFloat(exchangeRate) || 1.0,
-      evidenceFileName: evidenceFileName || 'bank_swift_wire_inward.pdf',
+      evidenceFileName,
       notes: notes.trim(),
     })
 
@@ -175,10 +175,7 @@ export const ManualCreditPage: React.FC = () => {
                 value={currency}
                 onChange={(e) => {
                   setCurrency(e.target.value)
-                  if (e.target.value === 'EUR') setExchangeRate('655.957')
-                  else if (e.target.value === 'GBP') setExchangeRate('775.40')
-                  else if (e.target.value === 'USD') setExchangeRate('602.15')
-                  else setExchangeRate('1.0')
+                  setExchangeRate(e.target.value === 'XAF' ? '1' : '')
                 }}
                 className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#001f5b] font-sans"
               >

@@ -36,8 +36,6 @@ import { Button } from '@/components/ui/button'
 import { useMock } from '@/mock/MockContext'
 
 // Reusable Chrome & Flow Components
-import { SetupGuide } from '@/components/common/SetupGuide'
-import { CoachMark } from '@/components/common/CoachMark'
 
 // All Admin Page Views
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -76,10 +74,6 @@ export const ShellLayout: React.FC = () => {
 
   const [activeNav, setActiveNav] = useState<string>('dashboard')
 
-  // Setup Guide & Coach Mark states
-  const [showSetupGuide, setShowSetupGuide] = useState<boolean>(false)
-  const [showCoachMark, setShowCoachMark] = useState<boolean>(false)
-
   // Top Bar Search & Quick-Create Dialogs
   const [searchOpen, setSearchOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
@@ -113,17 +107,6 @@ export const ShellLayout: React.FC = () => {
     more: false,
   })
 
-  // Check the administrator-only coach mark on mount.
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const coachMarkSeen = localStorage.getItem('enako_coachmark_connect_seen')
-      if (!coachMarkSeen) {
-        // Show the optional administrator hint once per browser.
-        setShowCoachMark(true)
-      }
-    }
-  }, [])
-
   // Keyboard shortcut listener (Cmd+K / Ctrl+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -152,13 +135,6 @@ export const ShellLayout: React.FC = () => {
       ...prev,
       [sectionKey]: !prev[sectionKey],
     }))
-  }
-
-  const handleDismissCoachMark = () => {
-    setShowCoachMark(false)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('enako_coachmark_connect_seen', 'true')
-    }
   }
 
   // Top-level sidebar items matching Stripe
@@ -308,27 +284,21 @@ export const ShellLayout: React.FC = () => {
 
     switch (activeNav) {
       case 'dashboard':
-        return (
-          <DashboardPage
-            onNavigate={setActiveNav}
-            showSetupGuide={showSetupGuide}
-            onToggleSetupGuide={() => setShowSetupGuide(!showSetupGuide)}
-          />
-        )
+        return <DashboardPage onNavigate={setActiveNav} />
       case 'balances':
-        return <BalancesPage onNavigate={setActiveNav} />
+        return <BalancesPage />
       case 'transactions':
         return <TransactionsPage onNavigate={setActiveNav} />
       case 'customers':
         return <CustomersPage />
       case 'product-catalog':
-        return <ProductCatalogPage onNavigate={setActiveNav} />
+        return <ProductCatalogPage />
       case 'connect':
-        return <ConnectPartnersPage onNavigate={setActiveNav} />
+        return <ConnectPartnersPage />
       case 'exceptions':
-        return <ReconciliationExceptionsPage onNavigate={setActiveNav} />
+        return <ReconciliationExceptionsPage />
       case 'analytics':
-        return <AnalyticsOverviewPage onNavigate={setActiveNav} />
+        return <AnalyticsOverviewPage />
       case 'developers':
         return <DevelopersPage />
       case 'kyc-review':
@@ -358,13 +328,7 @@ export const ShellLayout: React.FC = () => {
       case 'settings':
         return <AdministrationPage initialTab="settings" />
       default:
-        return (
-          <DashboardPage
-            onNavigate={setActiveNav}
-            showSetupGuide={showSetupGuide}
-            onToggleSetupGuide={() => setShowSetupGuide(!showSetupGuide)}
-          />
-        )
+        return <DashboardPage onNavigate={setActiveNav} />
     }
   }
 
@@ -373,7 +337,7 @@ export const ShellLayout: React.FC = () => {
       <Toaster position="top-right" />
 
       {/* ============================================================ */}
-      {/* GLOBAL TOP BAR (Workspace, Search, Actions, Setup Guide)     */}
+      {/* GLOBAL TOP BAR (Workspace, Search, Actions)     */}
       {/* ============================================================ */}
       <header className="bg-[#fffdf9] text-[#102a43] h-16 px-4 flex items-center justify-between border-b border-slate-200/90 shadow-2xs shrink-0 z-30 select-none">
         {/* Left: Workspace switcher & Corner Section */}
@@ -578,34 +542,6 @@ export const ShellLayout: React.FC = () => {
 
         {/* Right: Quick Action Controls */}
         <div className="flex items-center space-x-2.5">
-          {/* Setup Guide Pill with Circular Progress Ring */}
-          <button
-            type="button"
-            onClick={() => setShowSetupGuide(!showSetupGuide)}
-            className="flex items-center space-x-2 bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200/80 transition-colors cursor-pointer"
-            title="Open Setup Guide"
-          >
-            <svg className="w-3.5 h-3.5 -rotate-90" viewBox="0 0 36 36">
-              <path
-                className="text-slate-200"
-                strokeWidth="4"
-                stroke="currentColor"
-                fill="none"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-              <path
-                className="text-[#bd585e]"
-                strokeDasharray="40, 100"
-                strokeWidth="4"
-                strokeLinecap="round"
-                stroke="currentColor"
-                fill="none"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-            </svg>
-            <span className="text-[11px] font-semibold text-slate-700">Setup guide</span>
-          </button>
-
           {/* Quick-Create Circular "+" Button */}
           <div className="relative">
             <button
@@ -699,33 +635,13 @@ export const ShellLayout: React.FC = () => {
               type="button"
               onClick={() => setHelpMenuOpen(!helpMenuOpen)}
               className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-              title="Help & Onboarding"
+              title="Help"
               aria-label="Help"
             >
               <HelpCircle className="w-4 h-4" />
             </button>
             {helpMenuOpen && (
               <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHelpMenuOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer font-medium"
-                >
-                  <span>Relaunch Onboarding Wizard</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCoachMark(true)
-                    setHelpMenuOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
-                >
-                  <span>Show Guided Tour Spotlight</span>
-                </button>
-                <div className="border-t border-slate-100 my-1" />
                 <button
                   type="button"
                   onClick={() => {
@@ -929,36 +845,32 @@ export const ShellLayout: React.FC = () => {
 
         {/* Main Content Area */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[#f7f4ef]">
-          <div className="max-w-6xl mx-auto">{renderCurrentPage()}</div>
+          <div className="max-w-6xl mx-auto">
+            {[
+              'approvals',
+              'fees',
+              'manual-credit',
+              'fx-rates',
+              'kyc-review',
+              'remittances',
+              'withdrawals',
+              'reconciliation',
+              'wallets-ledger',
+              'audit-logs',
+              'administration',
+              'settings',
+            ].includes(activeNav) && (
+              <p
+                role="status"
+                className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+              >
+                This module is not connected. No records are loaded and changes cannot be saved.
+              </p>
+            )}
+            {renderCurrentPage()}
+          </div>
         </main>
       </div>
-
-      {/* ============================================================ */}
-      {/* 4. DOCKED SETUP GUIDE SLIDE-OVER / PANEL                     */}
-      {/* ============================================================ */}
-      <SetupGuide
-        isOpen={showSetupGuide}
-        onClose={() => setShowSetupGuide(false)}
-        onStepClick={(step) => {
-          if (step.actionRoute) {
-            setActiveNav(step.actionRoute)
-            setShowSetupGuide(false)
-          }
-        }}
-      />
-
-      {/* ============================================================ */}
-      {/* 5. CONTEXTUAL GUIDED COACH-MARK SPOTLIGHT OVERLAY            */}
-      {/* ============================================================ */}
-      <CoachMark
-        isOpen={showCoachMark}
-        title="Next, connect a payment provider"
-        description="Integrate MTN Mobile Money, Orange Money, or your settlement bank partner to begin processing live float and transfers."
-        actionLabel="Go to Connect Partners"
-        onAction={() => setActiveNav('connect')}
-        onDismiss={handleDismissCoachMark}
-        stepIndicator="Guided Setup · Step 2 of 4"
-      />
 
       {/* ============================================================ */}
       {/* 7. GLOBAL COMMAND / SEARCH PALETTE MODAL (⌘K)                */}

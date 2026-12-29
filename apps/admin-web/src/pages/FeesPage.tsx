@@ -18,19 +18,16 @@ export const FeesPage: React.FC = () => {
     useState<FeeRule['structureType']>('Percentage with min/max')
 
   // Parameter fields
-  const [fixedAmount, setFixedAmount] = useState('500')
-  const [percentRate, setPercentRate] = useState('1.0')
-  const [minFee, setMinFee] = useState('5')
-  const [maxFee, setMaxFee] = useState('50')
-  const [tiers, setTiers] = useState<{ from: number; to: number; rate: string }[]>([
-    { from: 1, to: 50000, rate: '1.2%' },
-    { from: 50001, to: 250000, rate: '1.0%' },
-  ])
+  const [fixedAmount, setFixedAmount] = useState('')
+  const [percentRate, setPercentRate] = useState('')
+  const [minFee, setMinFee] = useState('')
+  const [maxFee, setMaxFee] = useState('')
+  const [tiers, setTiers] = useState<{ from: number; to: number; rate: string }[]>([])
 
   const handleAddTier = () => {
     const lastTier = tiers[tiers.length - 1]
     const nextFrom = lastTier ? lastTier.to + 1 : 1
-    setTiers([...tiers, { from: nextFrom, to: nextFrom + 500000, rate: '0.8%' }])
+    setTiers([...tiers, { from: nextFrom, to: nextFrom, rate: '' }])
   }
 
   const handleRemoveTier = (idx: number) => {

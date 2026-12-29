@@ -388,7 +388,7 @@ export const CustomerHeader: React.FC = () => {
                         strokeWidth={1.75}
                       />
                       <span className="truncate text-slate-800 font-medium">
-                        {user.name || "Nounga Joseph Youmi"}
+                        {user.name || user.email || "My account"}
                       </span>
                     </div>
                     <Info className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0 ml-2" />
@@ -397,10 +397,10 @@ export const CustomerHeader: React.FC = () => {
                   {showUserDetails && (
                     <div className="mx-2 p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-[11px] text-slate-600 space-y-1">
                       <div className="font-semibold text-slate-900">
-                        {user.name || "Nounga Joseph Youmi"}
+                        {user.name || user.email || "My account"}
                       </div>
                       <div className="text-slate-500 font-mono text-[10px]">
-                        {user.email || "nounga.youmi@enako.com"}
+                        {user.email || "Email unavailable"}
                       </div>
                       <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 mt-1">
                         <span className="text-slate-500">Tier:</span>

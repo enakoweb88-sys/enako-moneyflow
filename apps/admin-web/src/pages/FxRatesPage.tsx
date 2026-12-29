@@ -13,8 +13,8 @@ export const FxRatesPage: React.FC = () => {
 
   const [isProposeOpen, setIsProposeOpen] = useState(false)
   const [currencyPair, setCurrencyPair] = useState('EUR / XAF')
-  const [baseRate, setBaseRate] = useState('655.957')
-  const [customerRate, setCustomerRate] = useState('655.957')
+  const [baseRate, setBaseRate] = useState('')
+  const [customerRate, setCustomerRate] = useState('')
   const [reason, setReason] = useState('')
   const [formError, setFormError] = useState('')
 
@@ -157,19 +157,8 @@ export const FxRatesPage: React.FC = () => {
               value={currencyPair}
               onChange={(e) => {
                 setCurrencyPair(e.target.value)
-                if (e.target.value === 'EUR / XAF') {
-                  setBaseRate('655.957')
-                  setCustomerRate('655.957')
-                } else if (e.target.value === 'USD / XAF') {
-                  setBaseRate('602.15')
-                  setCustomerRate('595.00')
-                } else if (e.target.value === 'GBP / XAF') {
-                  setBaseRate('775.40')
-                  setCustomerRate('765.00')
-                } else if (e.target.value === 'CAD / XAF') {
-                  setBaseRate('442.80')
-                  setCustomerRate('435.00')
-                }
+                setBaseRate('')
+                setCustomerRate('')
               }}
               className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#001f5b] font-sans"
             >

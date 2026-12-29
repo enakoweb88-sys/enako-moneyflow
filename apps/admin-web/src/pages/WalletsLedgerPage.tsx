@@ -20,6 +20,10 @@ export const WalletsLedgerPage: React.FC = () => {
 
   // Accounts by currency
   const xafAccounts = accounts.filter((a) => a.currency === 'XAF')
+  const debit = xafAccounts.reduce((sum, account) => sum + Math.max(account.balance, 0), 0)
+  const credit = xafAccounts.reduce((sum, account) => sum + Math.max(-account.balance, 0), 0)
+  const showTotal = (amount: number) =>
+    xafAccounts.length ? amount.toLocaleString() + ' XAF' : '—'
 
   return (
     <div className="space-y-6">
@@ -197,10 +201,16 @@ export const WalletsLedgerPage: React.FC = () => {
                     Trial Balance Verification (Zero-Sum Proof)
                   </CardTitle>
                   <CardDescription className="mt-0.5">
-                    Strict balance constraint: Assets + Liabilities + Revenue + Expenses == 0
+                    Compare debit and credit totals for XAF accounts.
                   </CardDescription>
                 </div>
-                <Badge variant="success">Engine in Exact Balance</Badge>
+                <Badge variant="neutral">
+                  {!xafAccounts.length
+                    ? 'Unavailable'
+                    : debit === credit
+                      ? 'Balanced'
+                      : 'Out of balance'}
+                </Badge>
               </div>
             </CardHeader>
             <div className="p-6 space-y-6">
@@ -208,17 +218,19 @@ export const WalletsLedgerPage: React.FC = () => {
               <div className="p-4 bg-[#00c2c7]/10 rounded-xl border border-[#00c2c7]/30 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-bold text-[#001f5b] uppercase tracking-wider block">
-                    Zero-Sum Ledger Guarantee
+                    Trial balance
                   </span>
                   <p className="text-xs text-[#001f5b] mt-0.5">
-                    Every transaction is posted with balanced debit and credit entries.
+                    A dash means no account data is available.
                   </p>
                 </div>
                 <div className="text-right">
                   <span className="text-xs text-[#001f5b] uppercase font-semibold block">
                     Total Net Variance
                   </span>
-                  <span className="text-2xl font-mono font-extrabold text-[#0a0f2c]">0.00 XAF</span>
+                  <span className="text-2xl font-mono font-extrabold text-[#0a0f2c]">
+                    {showTotal(debit - credit)}
+                  </span>
                 </div>
               </div>
 
@@ -250,10 +262,10 @@ export const WalletsLedgerPage: React.FC = () => {
                     ))}
                     <tr className="bg-slate-100 font-bold border-t-2 border-slate-300">
                       <td colSpan={3} className="py-3 px-6 uppercase font-sans text-slate-800">
-                        Total Sum (Debits & Credits Equal)
+                        Total
                       </td>
-                      <td className="py-3 px-6 text-right text-[#001f5b]">466 500 000 XAF</td>
-                      <td className="py-3 px-6 text-right text-[#001f5b]">466 500 000 XAF</td>
+                      <td className="py-3 px-6 text-right text-[#001f5b]">{showTotal(debit)}</td>
+                      <td className="py-3 px-6 text-right text-[#001f5b]">{showTotal(credit)}</td>
                     </tr>
                   </tbody>
                 </table>

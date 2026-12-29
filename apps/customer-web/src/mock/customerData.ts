@@ -84,12 +84,6 @@ export const INITIAL_CUSTOMER_USER: CustomerUser = {
   address: "",
   avatarId: 0,
 };
-export const INITIAL_WALLET: CustomerWallet = {
-  currency: "XAF",
-  balance: 0,
-  available: 0,
-  held: 0,
-};
 export const INITIAL_ACTIVITIES: TransactionActivity[] = [];
 export const INITIAL_BENEFICIARIES: CustomerBeneficiary[] = [];
 export const INITIAL_DOCUMENTS: CustomerDocument[] = [];

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { Tabs } from '@/components/ui/tabs'
 import { useMock } from '@/mock/MockContext'
-import { ROLES_PERMISSIONS_MATRIX, ALL_ROLES, type UserRole, type SystemSetting } from '@/mock/data'
+import { ROLE_PERMISSIONS, ALL_ROLES, type UserRole, type SystemSetting } from '@/mock/data'
 
 interface AdministrationPageProps {
   initialTab?: 'users' | 'roles' | 'settings'
@@ -126,10 +126,9 @@ export const AdministrationPage: React.FC<AdministrationPageProps> = ({ initialT
           <CardHeader className="border-b border-slate-100 pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base">Role-Based Access Control (RBAC) Matrix</CardTitle>
+                <CardTitle className="text-base">Staff navigation access</CardTitle>
                 <CardDescription className="mt-0.5">
-                  Entitlements mapping per organizational function (Yes = Full, Limit = Threshold
-                  Constrained, — = Denied)
+                  These are the pages visible for each role. The API checks access independently.
                 </CardDescription>
               </div>
               <span className="text-xs text-slate-500 font-mono">Strict Privilege Enforcement</span>
@@ -139,39 +138,23 @@ export const AdministrationPage: React.FC<AdministrationPageProps> = ({ initialT
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4 w-72">Permission Entitlement</th>
-                  <th className="py-3 px-3 text-center">Operator</th>
-                  <th className="py-3 px-3 text-center">Operations Mgr</th>
-                  <th className="py-3 px-3 text-center">Finance Mgr</th>
-                  <th className="py-3 px-3 text-center">Compliance</th>
-                  <th className="py-3 px-3 text-center">Support</th>
-                  <th className="py-3 px-3 text-center">CEO</th>
-                  <th className="py-3 px-3 text-center bg-slate-100">Administrator</th>
+                  <th className="py-3 px-4">Page</th>
+                  {ALL_ROLES.map((role) => (
+                    <th key={role} className="py-3 px-3 text-center">
+                      {role}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-sans">
-                {ROLES_PERMISSIONS_MATRIX.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-semibold text-slate-800">{row.permission}</td>
-                    <td className="py-3 px-3 text-center text-slate-700 font-mono">
-                      {row.operator}
-                    </td>
-                    <td className="py-3 px-3 text-center text-slate-700 font-mono">
-                      {row.operationsManager}
-                    </td>
-                    <td className="py-3 px-3 text-center text-slate-700 font-mono">
-                      {row.financeManager}
-                    </td>
-                    <td className="py-3 px-3 text-center text-slate-700 font-mono">
-                      {row.complianceOfficer}
-                    </td>
-                    <td className="py-3 px-3 text-center text-slate-700 font-mono">
-                      {row.customerSupport}
-                    </td>
-                    <td className="py-3 px-3 text-center text-slate-700 font-mono">{row.ceo}</td>
-                    <td className="py-3 px-3 text-center font-bold text-[#001f5b] bg-slate-50 font-mono">
-                      {row.admin}
-                    </td>
+              <tbody>
+                {Array.from(new Set(Object.values(ROLE_PERMISSIONS).flat())).map((page) => (
+                  <tr key={page} className="border-t border-slate-100">
+                    <td className="py-3 px-4 capitalize">{page.replace(/-/g, ' ')}</td>
+                    {ALL_ROLES.map((role) => (
+                      <td key={role} className="px-3 text-center">
+                        {ROLE_PERMISSIONS[role].includes(page) ? 'Yes' : '—'}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -250,7 +233,7 @@ export const AdministrationPage: React.FC<AdministrationPageProps> = ({ initialT
             </label>
             <Input
               type="text"
-              placeholder="e.g. Marcella Ebong"
+              placeholder="Staff member’s name"
               value={inviteName}
               onChange={(e) => setInviteName(e.target.value)}
               className="w-full text-xs"
@@ -263,7 +246,7 @@ export const AdministrationPage: React.FC<AdministrationPageProps> = ({ initialT
             </label>
             <Input
               type="email"
-              placeholder="e.g. m.ebong@enako.cm"
+              placeholder="Work email"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               className="w-full text-xs"

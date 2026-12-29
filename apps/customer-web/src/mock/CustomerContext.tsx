@@ -15,7 +15,6 @@ import {
   INITIAL_DOCUMENTS,
   INITIAL_NOTIFICATIONS,
   INITIAL_SESSIONS,
-  INITIAL_WALLET,
   type CustomerBeneficiary,
   type CustomerDocument,
   type CustomerNotification,
@@ -74,22 +73,12 @@ interface CustomerContextType {
   }) => void;
   completeOnboarding: () => Promise<void>;
   user: CustomerUser;
-  wallet: CustomerWallet;
+  wallet: CustomerWallet | null;
   activities: TransactionActivity[];
   beneficiaries: CustomerBeneficiary[];
   documents: CustomerDocument[];
   notifications: CustomerNotification[];
   sessions: CustomerSession[];
-  buyXaf: (
-    amountSource: number,
-    currency: string,
-    netXaf: number,
-  ) => string | null;
-  withdrawXaf: (
-    amount: number,
-    fee: number,
-    beneficiaryName: string,
-  ) => string | null;
   addBeneficiary: (
     name: string,
     provider: CustomerBeneficiary["provider"],
@@ -141,7 +130,75 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
     "registration" | "dashboard"
   >("registration");
   const [user, setUser] = useState<CustomerUser>(INITIAL_CUSTOMER_USER);
-  const [wallet] = useState<CustomerWallet>(INITIAL_WALLET);
+  const [walletRecord, setWalletRecord] = useState<{
+    owner: string;
+    environment: CustomerEnvironment;
+    value: CustomerWallet;
+  } | null>(null);
+  const wallet =
+    walletRecord?.owner === user.id && walletRecord.environment === environment
+      ? walletRecord.value
+      : null;
+
+  useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_MONEYFLOW_API_URL;
+    if (
+      !isLoggedIn ||
+      !user.id ||
+      !base ||
+      !["wallet", "dashboard", "analytics"].includes(activeNav)
+    )
+      return;
+    const controller = new AbortController();
+    const load = async () => {
+      const session = await restoreSession();
+      if (!session || session.user.id !== user.id) return;
+      const response = await fetch(
+        `${base.replace(/\/$/, "")}/api/v1/wallets/me`,
+        {
+          signal: controller.signal,
+          cache: "no-store",
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+            "X-MoneyFlow-Environment": environment,
+          },
+        },
+      );
+      if (!response.ok) throw new Error("Wallet unavailable");
+      const result = await response.json();
+      const account =
+        result.environment === environment &&
+        result.wallets?.find(
+          (entry: { currency: string }) => entry.currency === "XAF",
+        );
+      if (controller.signal.aborted) return;
+      if (
+        !account ||
+        ![
+          account.balanceMinor,
+          account.heldMinor,
+          account.availableMinor,
+        ].every(Number.isSafeInteger)
+      ) {
+        setWalletRecord(null);
+        return;
+      }
+      setWalletRecord({
+        owner: user.id,
+        environment,
+        value: {
+          currency: account.currency,
+          balance: account.balanceMinor,
+          held: account.heldMinor,
+          available: account.availableMinor,
+        },
+      });
+    };
+    void load().catch(() => {
+      if (!controller.signal.aborted) setWalletRecord(null);
+    });
+    return () => controller.abort();
+  }, [isLoggedIn, user.id, environment, activeNav]);
   const [activities] = useState<TransactionActivity[]>(INITIAL_ACTIVITIES);
   const [beneficiaries, setBeneficiaries] = useState<CustomerBeneficiary[]>(
     INITIAL_BENEFICIARIES,
@@ -390,6 +447,8 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
     setShowOnboarding(false);
     setActiveNav("landing");
     setUser(INITIAL_CUSTOMER_USER);
+    setWalletRecord(null);
+    setBeneficiaries([]);
   };
   const setRegistrationDetails = (details: {
     name: string;
@@ -528,8 +587,6 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
         documents,
         notifications,
         sessions,
-        buyXaf: () => unavailable("Remittance creation"),
-        withdrawXaf: () => unavailable("Withdrawals"),
         addBeneficiary: async (name, provider, account) => {
           await beneficiaryRequest("", {
             method: "POST",

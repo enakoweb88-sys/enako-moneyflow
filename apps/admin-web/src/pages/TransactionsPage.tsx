@@ -14,12 +14,12 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ onNavigate }
   const [currentPage, setCurrentPage] = useState(1)
 
   const TABS = [
-    { id: 'remittances', label: 'Remittances', count: 84 },
-    { id: 'withdrawals', label: 'Withdrawals', count: 42 },
-    { id: 'manual-credits', label: 'Manual credits', count: 12 },
-    { id: 'fees', label: 'Fees collected', count: 65 },
-    { id: 'transfers', label: 'Internal transfers', count: 8 },
-    { id: 'all', label: 'All activity', count: 211 },
+    { id: 'remittances', label: 'Remittances' },
+    { id: 'withdrawals', label: 'Withdrawals' },
+    { id: 'manual-credits', label: 'Manual credits' },
+    { id: 'fees', label: 'Fees collected' },
+    { id: 'transfers', label: 'Internal transfers' },
+    { id: 'all', label: 'All activity' },
   ]
 
   const STATUS_CHIPS = [
@@ -32,88 +32,18 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ onNavigate }
     { id: 'blocked', label: 'Blocked' },
   ]
 
-  // Mock Transactions Dataset
-  const TRANSACTIONS = [
-    {
-      id: 'TXN-9081',
-      sender: 'Jean-Luc Dupont',
-      source: 'EUR 1,200.00',
-      netXaf: '787 148 XAF',
-      channel: 'MTN MoMo Cameroon',
-      account: '+237 670 11 22 33',
-      status: 'Completed',
-      date: 'Today, 14:22',
-      type: 'remittances',
-    },
-    {
-      id: 'TXN-9080',
-      sender: 'Kribi Cocoa Export Co.',
-      source: 'EUR 25,000.00',
-      netXaf: '16 398 925 XAF',
-      channel: 'UBA Cameroon Wire',
-      account: 'CM21 1003 3001 0002',
-      status: 'Completed',
-      date: 'Today, 13:50',
-      type: 'remittances',
-    },
-    {
-      id: 'TXN-9079',
-      sender: 'Marcelle N.',
-      source: 'USD 450.00',
-      netXaf: '273 789 XAF',
-      channel: 'Orange Money Cameroon',
-      account: '+237 699 44 55 66',
-      status: 'Pending',
-      date: 'Today, 12:10',
-      type: 'remittances',
-    },
-    {
-      id: 'TXN-9078',
-      sender: 'Treasury Float Rebalance',
-      source: 'XAF 10,000,000',
-      netXaf: '10 000 000 XAF',
-      channel: 'MTN Provider Clearing Pool',
-      account: 'POCKET-MTN-01',
-      status: 'Completed',
-      date: 'Today, 10:45',
-      type: 'transfers',
-    },
-    {
-      id: 'TXN-9077',
-      sender: 'Samuel Eto’o Fosso',
-      source: 'EUR 500.00',
-      netXaf: '327 978 XAF',
-      channel: 'MTN MoMo Cameroon',
-      account: '+237 677 88 99 00',
-      status: 'Completed',
-      date: 'Yesterday, 19:15',
-      type: 'remittances',
-    },
-    {
-      id: 'TXN-9076',
-      sender: 'AfriWork Freelance Payout',
-      source: 'USD 2,400.00',
-      netXaf: '1 460 208 XAF',
-      channel: 'Orange Money Cameroon',
-      account: '+237 690 12 34 56',
-      status: 'Flagged',
-      date: 'Yesterday, 16:30',
-      type: 'withdrawals',
-    },
-    {
-      id: 'TXN-9075',
-      sender: 'Manual Correction Adjust',
-      source: 'XAF 150,000',
-      netXaf: '150 000 XAF',
-      channel: 'Client Escrow Adjust',
-      account: 'ACC-CL-0092',
-      status: 'Completed',
-      date: 'Yesterday, 14:02',
-      type: 'manual-credits',
-    },
-  ]
+  const TRANSACTIONS: Array<{
+    id: string
+    sender: string
+    source: string
+    netXaf: string
+    channel: string
+    account: string
+    status: string
+    date: string
+    type: string
+  }> = []
 
-  // Filter logic
   const filtered = TRANSACTIONS.filter((t) => {
     if (activeTab !== 'all' && t.type !== activeTab) return false
     if (activeStatus !== 'all' && t.status.toLowerCase() !== activeStatus.toLowerCase())
@@ -132,7 +62,7 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ onNavigate }
   return (
     <ListPageTemplate
       title="Transactions"
-      subtitle="Unified real-time activity feed across all currency corridors, mobile money channels, and ledger postings."
+      subtitle="The transaction feed is not connected."
       primaryActionLabel="Create manual credit"
       primaryActionShortcut="N"
       onPrimaryAction={() => onNavigate('manual-credit')}
@@ -156,8 +86,8 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ onNavigate }
       pageSize={10}
       onPageChange={setCurrentPage}
       isEmpty={filtered.length === 0}
-      emptyStateTitle="No transactions match this view"
-      emptyStateDescription="Try resetting your status filters or searching with a different transaction reference ID."
+      emptyStateTitle="Transactions unavailable"
+      emptyStateDescription="A connected transaction feed is required."
       emptyStateLinkText="View transaction documentation"
       onEmptyStateLinkClick={() => onNavigate('developers')}
     >

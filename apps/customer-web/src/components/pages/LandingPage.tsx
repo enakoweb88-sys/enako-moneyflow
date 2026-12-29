@@ -18,10 +18,10 @@ import {
 import { useCustomer } from "@/mock/CustomerContext";
 
 const FLOW_STEPS = [
-  { label: "Checkout created", detail: "ORDER-2048", tone: "navy" },
-  { label: "Customer approval", detail: "Awaiting phone", tone: "amber" },
-  { label: "Provider confirmed", detail: "10 XAF", tone: "green" },
-  { label: "Webhook delivered", detail: "HTTP 200", tone: "teal" },
+  { label: "Create checkout", detail: "Merchant order", tone: "navy" },
+  { label: "Customer approval", detail: "Mobile authorization", tone: "amber" },
+  { label: "Provider confirmation", detail: "Check status", tone: "green" },
+  { label: "Webhook delivery", detail: "Verify signature", tone: "teal" },
 ] as const;
 
 const ENVIRONMENTS = [
@@ -300,11 +300,11 @@ export const LandingPage: React.FC = () => {
                         Payment session
                       </p>
                       <p className="mt-2 text-2xl font-black tracking-tight text-white">
-                        Checkout #ORDER-2048
+                        How checkout works
                       </p>
                     </div>
                     <span className="rounded-full bg-[#f3c96b]/15 px-3 py-1.5 text-xs font-bold text-[#f6d887]">
-                      Processing
+                      Payment flow
                     </span>
                   </div>
 
@@ -355,9 +355,9 @@ export const LandingPage: React.FC = () => {
                   <div className="mt-7 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/[0.045] p-3 text-center">
                     <div>
                       <p className="text-[10px] uppercase tracking-wider text-white/35">
-                        Amount
+                        Currency
                       </p>
-                      <p className="mt-1 font-extrabold text-white">10 XAF</p>
+                      <p className="mt-1 font-extrabold text-white">XAF</p>
                     </div>
                     <div className="border-x border-white/10">
                       <p className="text-[10px] uppercase tracking-wider text-white/35">
@@ -580,14 +580,14 @@ export const LandingPage: React.FC = () => {
               <pre className="overflow-x-auto p-6 text-[12px] leading-7 text-[#d9e4ee] sm:p-8 sm:text-sm">
                 <code>{`POST /api/v1/payments
 Authorization: Bearer $MONEYFLOW_API_KEY
-Idempotency-Key: order-2048
+Idempotency-Key: <unique-key>
 
 {
-  "amount": 10,
+  "amount": <amount>,
   "currency": "XAF",
   "provider": "MTN_MOMO",
-  "payer": { "phone": "+2376••••••••" },
-  "merchantReference": "ORDER-2048"
+  "payer": { "phone": "<payer-phone>" },
+  "merchantReference": "<order-reference>"
 }`}</code>
               </pre>
               <div className="flex items-center gap-3 border-t border-white/10 bg-[#102a43] px-6 py-4 text-xs font-bold text-[#8bdcc5]">

@@ -24,7 +24,7 @@ export const MetricTile: React.FC<MetricTileProps> = ({
   comparisonValue,
   trend = 'up',
   trendPercent,
-  updatedAt = 'Updated 4m ago',
+  updatedAt,
   chartData,
   emptyChart = false,
   isEditing = false,

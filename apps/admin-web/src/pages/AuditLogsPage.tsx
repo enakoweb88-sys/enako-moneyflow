@@ -31,10 +31,7 @@ export const AuditLogsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Immutable Audit Logs"
-        subtitle="Cryptographically verified administrative audit trail capturing all state mutations, permission overrides, and sensitive inspections"
-      />
+      <PageHeader title="Audit Logs" subtitle="Administrative activity and access history" />
 
       {/* Filter Bar */}
       <Card>

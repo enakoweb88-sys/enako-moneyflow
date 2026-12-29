@@ -12,9 +12,8 @@ import { RegisterPage } from "@/components/pages/RegisterPage";
 import { LoginPage } from "@/components/pages/LoginPage";
 import { ConfirmEmailPage } from "@/components/pages/ConfirmEmailPage";
 import { DashboardPage } from "@/components/pages/DashboardPage";
-import { BuyXafPage } from "@/components/pages/BuyXafPage";
+import { TransferAvailability } from "@/components/pages/TransferAvailability";
 import { WalletPage } from "@/components/pages/WalletPage";
-import { SendWithdrawPage } from "@/components/pages/SendWithdrawPage";
 import { BeneficiariesPage } from "@/components/pages/BeneficiariesPage";
 import { ProfileKycPage } from "@/components/pages/ProfileKycPage";
 import { SecurityPage } from "@/components/pages/SecurityPage";
@@ -90,7 +89,11 @@ export default function Home() {
     // Authenticated application pages
     switch (activeNav) {
       case "buy-xaf":
-        return environment === "sandbox" ? <SandboxLabPage /> : <BuyXafPage />;
+        return environment === "sandbox" ? (
+          <SandboxLabPage />
+        ) : (
+          <TransferAvailability title="Buy XAF" />
+        );
       case "sandbox-lab":
         return <SandboxLabPage />;
       case "pilot-live":
@@ -100,7 +103,7 @@ export default function Home() {
       case "analytics":
         return <CustomerAnalyticsPage />;
       case "send-withdraw":
-        return <SendWithdrawPage />;
+        return <TransferAvailability title="Send or withdraw" />;
       case "activate-payments":
         return <PaymentActivationPage />;
       case "live-activation":

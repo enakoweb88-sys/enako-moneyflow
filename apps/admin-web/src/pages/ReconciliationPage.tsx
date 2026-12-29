@@ -19,7 +19,7 @@ export const ReconciliationPage: React.FC = () => {
 
   // Start New Run Modal
   const [isStartOpen, setIsStartOpen] = useState(false)
-  const [runDate, setRunDate] = useState('2026-10-02')
+  const [runDate, setRunDate] = useState('')
   const [providerSource, setProviderSource] = useState('MTN Mobile Money Gateway')
 
   // Resolve with adjustment dialog
@@ -27,9 +27,7 @@ export const ReconciliationPage: React.FC = () => {
 
   const handleStartRun = (e: React.FormEvent) => {
     e.preventDefault()
-    toast.success(
-      `Reconciliation batch scheduled for ${providerSource} on ${runDate}. Ingestion started.`
-    )
+    toast.info('Reconciliation is not connected. No run was scheduled.')
     setIsStartOpen(false)
   }
 

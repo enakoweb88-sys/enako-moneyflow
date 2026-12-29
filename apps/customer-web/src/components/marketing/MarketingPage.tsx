@@ -5,18 +5,12 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
-  CircleDashed,
-  Clock3,
   Code2,
-  Copy,
   Database,
   Fingerprint,
   KeyRound,
   LockKeyhole,
   Menu,
-  Play,
-  RefreshCw,
   ServerCog,
   ShieldCheck,
   Smartphone,
@@ -392,42 +386,12 @@ function EnvironmentsPage() {
 }
 
 function DevelopersPage() {
-  const [provider, setProvider] = useState("MTN_MOMO");
-  const [amount, setAmount] = useState(10);
-  const [outcome, setOutcome] = useState("SUCCESS");
-  const [running, setRunning] = useState(false);
-  const [response, setResponse] = useState<string>("");
-  const code = `curl -X POST https://api.moneyflow.enako.cm/api/v1/payments \\\n  -H "Authorization: Bearer $MONEYFLOW_API_KEY" \\\n  -H "Idempotency-Key: order-2048" \\\n  -H "Content-Type: application/json" \\\n  -d '{"amount":${amount},"currency":"XAF","provider":"${provider}"}'`;
-  const run = () => {
-    setRunning(true);
-    setResponse("");
-    window.setTimeout(() => {
-      const status =
-        outcome === "SUCCESS" ? "completed" : outcome.toLowerCase();
-      setResponse(
-        JSON.stringify(
-          {
-            id: "pay_demo_2048",
-            status,
-            amount,
-            currency: "XAF",
-            provider,
-            merchantReference: "ORDER-2048",
-            mode: "interactive_demo",
-          },
-          null,
-          2,
-        ),
-      );
-      setRunning(false);
-    }, 950);
-  };
   return (
     <>
       <PageIntro
         eyebrow="Developer platform"
-        title="See the contract. Run the flow."
-        description="Explore the full request lifecycle in the browser, then replace the demonstration credential with a revocable Sandbox key inside your own application."
+        title="Build your payment integration."
+        description="Sign in and open the sandbox to test payments using your own API keys."
         side={
           <div className="rounded-[2rem] bg-[#0d2035] p-7 text-white shadow-2xl">
             <div className="flex items-center gap-3">
@@ -438,8 +402,8 @@ function DevelopersPage() {
               {[
                 ["POST", "/payments"],
                 ["GET", "/payments/{id}"],
-                ["POST", "/webhooks"],
-                ["GET", "/deliveries"],
+                ["POST", "/developer/webhook-endpoints"],
+                ["GET", "/developer/webhook-endpoints/deliveries"],
               ].map(([method, path]) => (
                 <div
                   key={path}
@@ -455,102 +419,6 @@ function DevelopersPage() {
           </div>
         }
       />
-      <section className="px-5 pb-24 sm:px-8 lg:px-12">
-        <div className="mx-auto grid max-w-[1440px] overflow-hidden rounded-[2rem] bg-[#102a43] shadow-2xl xl:grid-cols-[.8fr_1.2fr]">
-          <div className="border-b border-white/10 p-6 text-white xl:border-b-0 xl:border-r sm:p-9">
-            <p className="text-xs font-black uppercase tracking-[.16em] text-[#8bdcc5]">
-              Interactive workflow lab
-            </p>
-            <h2 className="mt-4 text-3xl font-black">Shape a request</h2>
-            <div className="mt-8 grid gap-5">
-              <label className="mf-demo-field">
-                <span>Provider</span>
-                <select
-                  value={provider}
-                  onChange={(e) => setProvider(e.target.value)}
-                >
-                  <option>MTN_MOMO</option>
-                  <option>ORANGE_MONEY</option>
-                </select>
-              </label>
-              <label className="mf-demo-field">
-                <span>Amount (XAF)</span>
-                <input
-                  type="number"
-                  min="1"
-                  value={amount}
-                  onChange={(e) => setAmount(Number(e.target.value))}
-                />
-              </label>
-              <label className="mf-demo-field">
-                <span>Demonstration outcome</span>
-                <select
-                  value={outcome}
-                  onChange={(e) => setOutcome(e.target.value)}
-                >
-                  <option>SUCCESS</option>
-                  <option>PENDING</option>
-                  <option>FAILED</option>
-                </select>
-              </label>
-              <button
-                onClick={run}
-                disabled={running}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#bd585e] px-6 py-4 font-black transition hover:bg-[#ca696e] disabled:opacity-60"
-              >
-                {running ? (
-                  <RefreshCw className="animate-spin" size={18} />
-                ) : (
-                  <Play size={18} fill="currentColor" />
-                )}
-                {running ? "Running request…" : "Run demonstration"}
-              </button>
-            </div>
-          </div>
-          <div className="min-w-0 p-6 sm:p-9">
-            <div className="flex items-center justify-between text-white">
-              <strong>Request</strong>
-              <button
-                onClick={() => navigator.clipboard?.writeText(code)}
-                className="flex items-center gap-2 text-xs text-white/45 hover:text-white"
-              >
-                <Copy size={14} /> Copy
-              </button>
-            </div>
-            <pre className="mt-5 overflow-x-auto rounded-2xl bg-[#091a2b] p-5 text-xs leading-6 text-[#d9e4ee]">
-              <code>{code}</code>
-            </pre>
-            <div className="mt-5 flex items-center gap-3 text-xs font-bold text-white/45">
-              {running ? (
-                <CircleDashed
-                  className="animate-spin text-[#f3c96b]"
-                  size={16}
-                />
-              ) : response ? (
-                <CheckCircle2 className="text-[#8bdcc5]" size={16} />
-              ) : (
-                <Clock3 size={16} />
-              )}{" "}
-              {running
-                ? "Creating and reconciling payment…"
-                : response
-                  ? "Demonstration response received"
-                  : "Response will appear here"}
-            </div>
-            <pre className="mt-3 min-h-44 overflow-x-auto rounded-2xl border border-white/10 bg-white/[.035] p-5 text-xs leading-6 text-[#8bdcc5]">
-              <code>
-                {response ||
-                  "// Run the demonstration to inspect the response."}
-              </code>
-            </pre>
-          </div>
-        </div>
-        <p className="mx-auto mt-5 max-w-[1440px] text-xs leading-5 text-[#768291]">
-          This browser lab demonstrates the request contract and state handling;
-          it does not contact a payment provider or move money. Use a Sandbox
-          key from your portal for API integration tests.
-        </p>
-      </section>
     </>
   );
 }
