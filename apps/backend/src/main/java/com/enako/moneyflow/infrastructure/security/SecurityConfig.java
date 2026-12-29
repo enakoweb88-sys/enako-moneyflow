@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -22,18 +24,26 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectProvider<JwtDecoder> jwtDecoder) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectProvider<JwtDecoder> jwtDecoder,
+            Environment environment) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> { })
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> {
+                if (environment.matchesProfiles("hosted-admin")) {
+                    auth.requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/me", "/api/v1/admin/customers").authenticated()
+                        .anyRequest().denyAll();
+                    return;
+                }
+                auth
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/api/v1/health").permitAll()
                 .requestMatchers("/api/v1/sandbox-api/**").permitAll()
                 .requestMatchers("/api/v1/payments/**").permitAll()
                 .requestMatchers("/api/v1/provider-callbacks/**").permitAll()
-                .anyRequest().authenticated()
-            );
+                .anyRequest().authenticated();
+            });
 
         JwtDecoder configuredJwtDecoder = jwtDecoder.getIfAvailable();
         if (configuredJwtDecoder != null) {

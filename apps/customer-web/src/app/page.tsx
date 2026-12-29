@@ -33,8 +33,23 @@ import { SandboxDeveloperPage } from "@/components/pages/SandboxDeveloperPage";
 import { PilotLivePage } from "@/components/pages/PilotLivePage";
 
 export default function Home() {
-  const { isLoggedIn, authLoading, activeNav, setActiveNav, environment } =
-    useCustomer();
+  const {
+    isLoggedIn,
+    authLoading,
+    activeNav,
+    setActiveNav,
+    environment,
+    showOnboarding,
+  } = useCustomer();
+
+  React.useEffect(() => {
+    if (isLoggedIn) return;
+    const destination = window.location.hash.replace(/^#/, "");
+    if (destination === "login" || destination === "register") {
+      setActiveNav(destination);
+      window.history.replaceState(null, "", "/");
+    }
+  }, [isLoggedIn, setActiveNav]);
 
   if (authLoading)
     return (
@@ -200,7 +215,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">{renderContent()}</div>
         </main>
       </div>
-      <CustomerOnboarding />
+      {isLoggedIn && showOnboarding && <CustomerOnboarding />}
     </div>
   );
 }

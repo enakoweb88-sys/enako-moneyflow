@@ -28,12 +28,11 @@ export function SandboxDeveloperPage() {
   const [outcome, setOutcome] = useState("SUCCESS");
   const [result, setResult] = useState<PaymentResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const base =
-    process.env.NEXT_PUBLIC_MONEYFLOW_API_URL?.replace(/\/$/, "") ||
-    "http://localhost:8081";
+  const base = process.env.NEXT_PUBLIC_MONEYFLOW_API_URL?.replace(/\/$/, "");
 
   const portal = useCallback(
     async (path: string, init?: RequestInit) => {
+      if (!base) throw new Error("Customer API is not configured.");
       const session = await restoreSession();
       if (!session) throw new Error("Sign in again to manage Sandbox keys.");
       const response = await fetch(`${base}/api/v1/developer/keys${path}`, {
@@ -88,6 +87,7 @@ export function SandboxDeveloperPage() {
   };
 
   const testPayment = async () => {
+    if (!base) return toast.error("Customer API is not configured.");
     if (!secret) return toast.error("Create or paste a Sandbox key first.");
     setBusy(true);
     try {

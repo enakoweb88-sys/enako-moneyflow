@@ -6,6 +6,7 @@ export interface AuthSession {
   expiresAt: number;
   user: {
     id: string;
+    onboardingPending: boolean;
     email?: string;
     fullName?: string;
     phone?: string;
@@ -38,6 +39,8 @@ const toAuthSession = (session: Session): AuthSession => ({
     (session.expires_at ?? Math.floor(Date.now() / 1000) + 3600) * 1000,
   user: {
     id: session.user.id,
+    onboardingPending:
+      session.user.user_metadata.moneyflow_onboarding_pending === true,
     email: session.user.email,
     fullName: String(session.user.user_metadata.full_name || ""),
     phone: session.user.phone || String(session.user.user_metadata.phone || ""),
@@ -52,13 +55,31 @@ export const restoreSession = async (): Promise<AuthSession | null> => {
   if (!data.session) return null;
 
   // Validate the stored access token with Supabase before treating it as active.
-  const { error: userError } = await supabase.auth.getUser();
+  const { data: verified, error: userError } = await supabase.auth.getUser();
   if (userError) {
     await supabase.auth.signOut({ scope: "local" });
     return null;
   }
 
-  return toAuthSession(data.session);
+  return toAuthSession({ ...data.session, user: verified.user });
+};
+
+export const consumeWelcomeGuide = (session: AuthSession) => {
+  if (!session.user.onboardingPending) return false;
+  const key = `moneyflow-welcome-seen:${session.user.id}`;
+  let seen = false;
+  try {
+    seen = window.localStorage.getItem(key) === "1";
+    window.localStorage.setItem(key, "1");
+  } catch {
+    seen = false;
+  }
+  void supabase.auth
+    .updateUser({
+      data: { moneyflow_onboarding_pending: false },
+    })
+    .catch(() => undefined);
+  return !seen;
 };
 
 export const signInWithPassword = async (email: string, password: string) => {
@@ -83,6 +104,7 @@ export const signUpWithPassword = async (
       emailRedirectTo: window.location.origin,
       data: {
         full_name: profile.fullName,
+        moneyflow_onboarding_pending: true,
         phone: profile.phone,
       },
     },

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -549,7 +550,10 @@ function TotpSetup({
               enter the six-digit code shown.
             </p>
             <div className="mt-6 grid gap-6 sm:grid-cols-[180px_1fr]">
-              <img
+              <Image
+                unoptimized
+                width={176}
+                height={176}
                 src={factor.qrCode}
                 alt="Authenticator enrollment QR code"
                 className="h-44 w-44 rounded-xl border border-slate-200 bg-white p-2"

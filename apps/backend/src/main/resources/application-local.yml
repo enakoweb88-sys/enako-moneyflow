@@ -9,6 +9,11 @@ spring:
   jpa:
     show-sql: true
 
+server:
+  port: ${PORT:8081}
+
 app:
   security:
+    cors:
+      allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3002}
     data-encryption-secret: ${APP_DATA_ENCRYPTION_SECRET:moneyflow-local-development-encryption-key}

@@ -184,7 +184,7 @@ export const ApprovalsPage: React.FC = () => {
           isOpen={!!selectedItem}
           onClose={() => setSelectedItem(null)}
           title={`Dual Control Review: ${selectedItem.reference}`}
-          subtitle={`Type: ${selectedItem.type} | Maker: ${selectedItem.makerName}`}
+          subtitle={`Type: ${selectedItem.type}-Maker: ${selectedItem.makerName}`}
           maxWidth="lg"
         >
           <div className="space-y-5 text-xs">

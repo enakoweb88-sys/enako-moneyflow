@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import {
   INITIAL_ACTIVITIES,
@@ -30,6 +36,7 @@ import {
   beginPhoneVerification,
   verifyPhoneChange,
   onPasswordRecovery,
+  consumeWelcomeGuide,
   type AuthSession,
 } from "@/lib/supabaseAuth";
 
@@ -73,8 +80,16 @@ interface CustomerContextType {
   documents: CustomerDocument[];
   notifications: CustomerNotification[];
   sessions: CustomerSession[];
-  buyXaf: (amountSource: number, currency: string, netXaf: number) => void;
-  withdrawXaf: (amount: number, fee: number, beneficiaryName: string) => void;
+  buyXaf: (
+    amountSource: number,
+    currency: string,
+    netXaf: number,
+  ) => string | null;
+  withdrawXaf: (
+    amount: number,
+    fee: number,
+    beneficiaryName: string,
+  ) => string | null;
   addBeneficiary: (
     name: string,
     provider: CustomerBeneficiary["provider"],
@@ -105,8 +120,10 @@ interface CustomerContextType {
 const CustomerContext = createContext<CustomerContextType | undefined>(
   undefined,
 );
-const unavailable = (feature: string) =>
+const unavailable = (feature: string) => {
   toast.info(`${feature} will be available when its live API is enabled.`);
+  return null;
+};
 
 export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -135,9 +152,12 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
   );
   const [sessions] = useState<CustomerSession[]>(INITIAL_SESSIONS);
 
-  const loadApplicationProfile = async (
-    session: AuthSession,
-  ): Promise<"exists" | "missing" | "unavailable"> => {
+  const openOnboarding = useCallback((origin: "registration" | "dashboard") => {
+    setOnboardingOrigin(origin);
+    setShowOnboarding(true);
+  }, []);
+
+  const loadApplicationProfile = async (session: AuthSession) => {
     setUser((current) => ({
       ...current,
       id: session.user.id,
@@ -148,19 +168,46 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
       avatarId: session.user.avatarId ?? current.avatarId,
     }));
     const apiUrl = process.env.NEXT_PUBLIC_MONEYFLOW_API_URL;
-    if (!apiUrl) return "unavailable";
+    if (!apiUrl) return;
     try {
-      const response = await fetch(`${apiUrl.replace(/\/$/, "")}/api/v1/me`, {
-        headers: { Authorization: `Bearer ${session.accessToken}` },
-      });
-      if (response.status === 404) return "missing";
-      if (!response.ok) return "unavailable";
+      const endpoint = `${apiUrl.replace(/\/$/, "")}/api/v1/customers/me`;
+      const headers = { Authorization: `Bearer ${session.accessToken}` };
+      let response = await fetch(endpoint, { headers });
+      if (response.status === 404) {
+        response = await fetch(`${endpoint}/onboarding`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            displayName:
+              session.user.fullName || session.user.email || "Customer",
+            phoneE164: session.user.phone || null,
+          }),
+        });
+      }
+      if (!response.ok) throw new Error("Profile unavailable");
       const profile = (await response.json()) as {
         email?: string;
         displayName?: string;
+        phoneE164?: string;
+        kycStatus: string;
+        kycTier: number;
+      };
+      const statuses: Record<string, CustomerUser["kycStatus"]> = {
+        verified: "Verified",
+        pending: "Pending",
+        more_info_required: "More info needed",
+        rejected: "More info needed",
       };
       setUser((current) => ({
         ...current,
+        phone: profile.phoneE164 || session.user.phone || "",
+        kycStatus: statuses[profile.kycStatus] || "Not started",
+        kycTier:
+          profile.kycTier === 3
+            ? "Tier 3"
+            : profile.kycTier === 2
+              ? "Tier 2"
+              : "Tier 1",
         email: profile.email || session.user.email || "",
         name:
           (profile.displayName && profile.displayName !== profile.email
@@ -169,15 +216,13 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
           profile.displayName ||
           current.name,
       }));
-      return "exists";
     } catch {
-      // A backend outage, CORS block, or local network issue must not invalidate
-      // a valid Supabase session or crash the customer portal.
-      setUser((current) => ({
-        ...current,
-        email: current.email || session.user.email || "",
-      }));
-      return "unavailable";
+      toast.error(
+        "Your MoneyFlow profile could not be loaded. Please refresh to retry.",
+        {
+          id: "profile-load",
+        },
+      );
     }
   };
 
@@ -192,7 +237,8 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
       const session = await restoreSession();
       if (session) {
         setIsLoggedIn(true);
-        const profileState = await loadApplicationProfile(session);
+        if (consumeWelcomeGuide(session)) openOnboarding("registration");
+        await loadApplicationProfile(session);
         const savedPage = window.localStorage.getItem("moneyflow-active-page");
         setActiveNav(
           savedPage &&
@@ -202,14 +248,10 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
             ? savedPage
             : "dashboard",
         );
-        if (profileState === "missing") {
-          setOnboardingOrigin("registration");
-          setShowOnboarding(true);
-        }
       }
       setAuthLoading(false);
     })();
-  }, []);
+  }, [openOnboarding]);
 
   useEffect(
     () =>
@@ -225,43 +267,46 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
       window.localStorage.setItem("moneyflow-active-page", activeNav);
   }, [activeNav, isLoggedIn]);
 
-  const beneficiaryRequest = async (path = "", init?: RequestInit) => {
-    const session = await restoreSession();
-    if (!session)
-      throw new Error("Your session has expired. Please sign in again.");
-    const apiUrl = process.env.NEXT_PUBLIC_MONEYFLOW_API_URL;
-    if (!apiUrl)
-      throw new Error("Customer API is not configured for this environment.");
-    const response = await fetch(
-      `${apiUrl.replace(/\/$/, "")}/api/v1/beneficiaries${path}`,
-      {
-        ...init,
-        headers: {
-          Authorization: `Bearer ${session.accessToken}`,
-          "Content-Type": "application/json",
-          "X-MoneyFlow-Environment": environment,
-          ...(init?.headers || {}),
+  const beneficiaryRequest = useCallback(
+    async (path = "", init?: RequestInit) => {
+      const session = await restoreSession();
+      if (!session)
+        throw new Error("Your session has expired. Please sign in again.");
+      const apiUrl = process.env.NEXT_PUBLIC_MONEYFLOW_API_URL;
+      if (!apiUrl)
+        throw new Error("Customer API is not configured for this environment.");
+      const response = await fetch(
+        `${apiUrl.replace(/\/$/, "")}/api/v1/beneficiaries${path}`,
+        {
+          ...init,
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+            "Content-Type": "application/json",
+            "X-MoneyFlow-Environment": environment,
+            ...(init?.headers || {}),
+          },
         },
-      },
-    );
-    if (!response.ok) {
-      const payload = (await response.json().catch(() => ({}))) as {
-        detail?: string;
-        message?: string;
-        error?: string;
-      };
-      throw new Error(
-        payload.detail ||
-          payload.message ||
-          payload.error ||
-          `Beneficiary request failed (${response.status}).`,
       );
-    }
-    if (response.status === 204) return null;
-    return response.json();
-  };
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as {
+          detail?: string;
+          message?: string;
+          error?: string;
+        };
+        throw new Error(
+          payload.detail ||
+            payload.message ||
+            payload.error ||
+            `Beneficiary request failed (${response.status}).`,
+        );
+      }
+      if (response.status === 204) return null;
+      return response.json();
+    },
+    [environment],
+  );
 
-  const refreshBeneficiaries = async () => {
+  const refreshBeneficiaries = useCallback(async () => {
     const records = (await beneficiaryRequest()) as Array<{
       id: string;
       displayName: string;
@@ -283,7 +328,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
             : undefined,
       })),
     );
-  };
+  }, [beneficiaryRequest]);
 
   useEffect(() => {
     if (!isLoggedIn || activeNav !== "beneficiaries") return;
@@ -296,7 +341,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
           : "Beneficiaries could not be loaded.",
       ),
     );
-  }, [activeNav, environment, isLoggedIn]);
+  }, [activeNav, isLoggedIn, refreshBeneficiaries]);
 
   const requestEnvironment = (next: CustomerEnvironment) => {
     if (next === "live" && !liveEligible) {
@@ -312,12 +357,8 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
     const session = await signInWithPassword(email, password);
     setIsLoggedIn(true);
     setActiveNav("dashboard");
-    if ((await loadApplicationProfile(session)) === "missing") {
-      setOnboardingOrigin("registration");
-      setShowOnboarding(true);
-    } else {
-      setShowOnboarding(false);
-    }
+    if (consumeWelcomeGuide(session)) openOnboarding("registration");
+    await loadApplicationProfile(session);
   };
   const signUp = async (
     email: string,
@@ -331,8 +372,8 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
     }
     setIsLoggedIn(true);
     setActiveNav("dashboard");
-    setOnboardingOrigin("registration");
-    setShowOnboarding(true);
+    if (consumeWelcomeGuide(session)) openOnboarding("registration");
+    await loadApplicationProfile(session);
     return true;
   };
   const resendConfirmation = async () => {
@@ -361,11 +402,6 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({
       email: details.email,
       phone: details.phone,
     }));
-
-  const openOnboarding = (origin: "registration" | "dashboard") => {
-    setOnboardingOrigin(origin);
-    setShowOnboarding(true);
-  };
 
   const completeOnboarding = async () => {
     const session = await restoreSession();

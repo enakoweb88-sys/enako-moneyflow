@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useCustomer } from "@/mock/CustomerContext";
 import { IllustrationReel } from "@/components/common/IllustrationReel";
@@ -69,7 +69,6 @@ const steps = [
 
 export const CustomerOnboarding = () => {
   const {
-    showOnboarding,
     setShowOnboarding,
     onboardingOrigin,
     setActiveNav,
@@ -78,7 +77,12 @@ export const CustomerOnboarding = () => {
   const [step, setStep] = useState(0);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState("");
-  if (!showOnboarding) return null;
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
   const current = steps[step];
 
   const openCurrentAction = () => {
@@ -111,7 +115,23 @@ export const CustomerOnboarding = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#06132b]/78 p-4 backdrop-blur-md">
+    <dialog
+      ref={dialog}
+      aria-label="MoneyFlow setup guide"
+      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-6xl max-h-[calc(100dvh-2rem)] overflow-visible rounded-[28px] bg-transparent p-0 backdrop:bg-[#06132b]/78 backdrop:backdrop-blur-md"
+      onCancel={() => setShowOnboarding(false)}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) setShowOnboarding(false);
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setShowOnboarding(false)}
+        className="absolute right-3 top-3 z-10 rounded-full border border-slate-200 bg-white p-3 text-slate-700 shadow-sm hover:bg-slate-50"
+        aria-label="Close setup guide"
+      >
+        <X size={17} />
+      </button>
       <section className="grid max-h-[calc(100dvh-2rem)] w-full max-w-6xl overflow-y-auto rounded-[28px] bg-white shadow-[0_32px_100px_rgba(0,10,35,.4)] lg:h-[min(760px,calc(100dvh-2rem))] lg:grid-cols-[1.05fr_.95fr] lg:overflow-hidden">
         <div className="relative flex min-h-[280px] flex-col overflow-hidden bg-[#fff9f6] p-7 lg:min-h-0 lg:p-10">
           <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(#f2c7c2_1px,transparent_1px)] [background-size:22px_22px]" />
@@ -135,14 +155,6 @@ export const CustomerOnboarding = () => {
         </div>
 
         <div className="relative flex min-h-0 flex-col overflow-visible p-7 sm:p-10 lg:overflow-y-auto lg:p-14">
-          <button
-            type="button"
-            onClick={() => setShowOnboarding(false)}
-            className="absolute right-6 top-6 rounded-full border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
-            aria-label="Close setup guide"
-          >
-            <X size={17} />
-          </button>
           <div className="mb-10 flex gap-2 pr-12">
             {steps.map((_, index) => (
               <span
@@ -214,6 +226,6 @@ export const CustomerOnboarding = () => {
           </div>
         </div>
       </section>
-    </div>
+    </dialog>
   );
 };

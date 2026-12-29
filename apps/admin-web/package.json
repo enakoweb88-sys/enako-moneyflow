@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:hosted": "vite --mode hosted-admin --port 3002 --strictPort",
     "build": "tsc -b && vite build",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx --max-warnings 0",
@@ -16,6 +17,7 @@
     "@enako/api-types": "workspace:*",
     "@enako/ui": "workspace:*",
     "@hookform/resolvers": "^5.9.1",
+    "@supabase/supabase-js": "2.57.0",
     "@tanstack/react-query": "^5.103.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

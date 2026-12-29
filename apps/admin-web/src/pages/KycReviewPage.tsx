@@ -120,7 +120,7 @@ export const KycReviewPage: React.FC = () => {
             setViewingDoc(null)
           }}
           title={`KYC Application: ${activeItem.customerName}`}
-          subtitle={`Submitted: ${activeItem.submittedDate} | Target: ${activeItem.requestedTier}`}
+          subtitle={`Submitted: ${activeItem.submittedDate}-Target: ${activeItem.requestedTier}`}
           maxWidth="2xl"
         >
           <div className="space-y-6">

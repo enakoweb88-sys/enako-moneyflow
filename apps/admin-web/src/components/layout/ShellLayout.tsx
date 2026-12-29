@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Toaster, toast } from 'sonner'
+import { Toaster } from 'sonner'
 import {
   Home,
   Scale,
@@ -34,7 +34,6 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useMock } from '@/mock/MockContext'
-import { ALL_ROLES, type UserRole } from '@/mock/data'
 
 // Reusable Chrome & Flow Components
 import { SetupGuide } from '@/components/common/SetupGuide'
@@ -67,7 +66,7 @@ export const ShellLayout: React.FC = () => {
   const { i18n } = useTranslation()
   const {
     currentUser,
-    setCurrentRole,
+    signOut,
     isNavAllowed,
     kycCount,
     approvalsCount,
@@ -295,8 +294,8 @@ export const ShellLayout: React.FC = () => {
           </div>
           <p className="text-xs text-slate-600 mt-2 max-w-md mx-auto">
             Your current assigned role ({currentUser.role}) does not have permission to view the{' '}
-            <span className="font-semibold text-slate-900">{activeNav}</span> module. Please use the
-            top-bar role switcher to test as Administrator or a manager with required entitlements.
+            <span className="font-semibold text-slate-900">{activeNav}</span> module. Contact your
+            administrator for access.
           </p>
           <div className="mt-4">
             <Button variant="outline" size="sm" onClick={() => setActiveNav('dashboard')}>
@@ -321,7 +320,7 @@ export const ShellLayout: React.FC = () => {
       case 'transactions':
         return <TransactionsPage onNavigate={setActiveNav} />
       case 'customers':
-        return <CustomersPage onNavigate={setActiveNav} />
+        return <CustomersPage />
       case 'product-catalog':
         return <ProductCatalogPage onNavigate={setActiveNav} />
       case 'connect':
@@ -370,13 +369,13 @@ export const ShellLayout: React.FC = () => {
   }
 
   return (
-    <div className="h-dvh overflow-hidden flex flex-col bg-[#F8FAFC] text-slate-900 font-sans selection:bg-[#001f5b]/10 selection:text-[#001f5b]">
+    <div className="h-dvh overflow-hidden flex flex-col bg-[#f7f4ef] text-slate-900 font-sans selection:bg-[#fce7e1] selection:text-[#a9484e]">
       <Toaster position="top-right" />
 
       {/* ============================================================ */}
       {/* GLOBAL TOP BAR (Workspace, Search, Actions, Setup Guide)     */}
       {/* ============================================================ */}
-      <header className="bg-white text-slate-800 h-13 px-4 flex items-center justify-between border-b border-slate-200/90 shadow-2xs shrink-0 z-30 select-none">
+      <header className="bg-[#fffdf9] text-[#102a43] h-16 px-4 flex items-center justify-between border-b border-slate-200/90 shadow-2xs shrink-0 z-30 select-none">
         {/* Left: Workspace switcher & Corner Section */}
         <div className="flex items-center space-x-3">
           <div className="relative" ref={workspaceMenuRef}>
@@ -393,10 +392,10 @@ export const ShellLayout: React.FC = () => {
               }`}
               aria-label="Workspace switcher"
             >
-              <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center border border-slate-200/80">
+              <div className="w-8 h-8 rounded-full bg-[#102a43] text-white font-bold text-xs flex items-center justify-center border border-slate-200/80">
                 E
               </div>
-              <span className="text-sm font-semibold tracking-tight text-slate-900">Enako</span>
+              <span className="text-sm font-semibold tracking-tight text-[#102a43]">MoneyFlow</span>
               {workspaceMenuOpen ? (
                 <ChevronUp className="w-3.5 h-3.5 text-slate-600 transition-transform" />
               ) : (
@@ -521,7 +520,7 @@ export const ShellLayout: React.FC = () => {
                     <div className="flex items-center gap-3 truncate min-w-0">
                       <User className="w-4 h-4 text-slate-500 shrink-0" strokeWidth={1.75} />
                       <span className="truncate text-slate-800 font-medium">
-                        Nounga Joseph Youmi
+                        {currentUser.name}
                       </span>
                     </div>
                     <Info className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0 ml-2" />
@@ -529,9 +528,9 @@ export const ShellLayout: React.FC = () => {
 
                   {showUserDetails && (
                     <div className="mx-2 p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-[11px] text-slate-600 space-y-1">
-                      <div className="font-semibold text-slate-900">Nounga Joseph Youmi</div>
+                      <div className="font-semibold text-slate-900">{currentUser.name}</div>
                       <div className="text-slate-500 font-mono text-[10px]">
-                        nounga.youmi@enako.com
+                        {currentUser.email}
                       </div>
                       <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 mt-1">
                         <span className="text-slate-500">Role:</span>
@@ -544,7 +543,7 @@ export const ShellLayout: React.FC = () => {
                     type="button"
                     onClick={() => {
                       setWorkspaceMenuOpen(false)
-                      toast.info('Signed out successfully')
+                      void signOut()
                     }}
                     className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 hover:text-rose-600 hover:bg-rose-50/50 text-xs font-medium transition-colors cursor-pointer group"
                   >
@@ -595,7 +594,7 @@ export const ShellLayout: React.FC = () => {
                 d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
               />
               <path
-                className="text-[#00c2c7]"
+                className="text-[#bd585e]"
                 strokeDasharray="40, 100"
                 strokeWidth="4"
                 strokeLinecap="round"
@@ -764,23 +763,7 @@ export const ShellLayout: React.FC = () => {
             <Settings className="w-4 h-4" />
           </button>
 
-          {/* Interactive Role Switcher */}
-          <div className="hidden lg:flex items-center space-x-1.5 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200/80">
-            <span className="text-[10px] text-slate-500 uppercase font-mono font-medium">
-              Role:
-            </span>
-            <select
-              value={currentUser.role}
-              onChange={(e) => setCurrentRole(e.target.value as UserRole)}
-              className="bg-transparent text-xs text-slate-800 font-semibold focus:outline-none cursor-pointer"
-            >
-              {ALL_ROLES.map((r) => (
-                <option key={r} value={r} className="bg-white text-slate-900">
-                  {r}
-                </option>
-              ))}
-            </select>
-          </div>
+          <span className="hidden lg:inline text-xs text-slate-600">{currentUser.role}</span>
 
           {/* Language Toggle Button */}
           <button
@@ -798,7 +781,7 @@ export const ShellLayout: React.FC = () => {
       {/* ============================================================ */}
       <div className="flex flex-1 overflow-hidden">
         {/* Stripe-Fidelity Hierarchical Sidebar */}
-        <aside className="w-60 bg-white border-r border-slate-200/90 flex flex-col justify-between shrink-0 hidden md:flex shadow-[1px_0_3px_rgba(0,0,0,0.02)] select-none">
+        <aside className="w-60 bg-[#fffdf9] border-r border-[#eadfd8] flex flex-col justify-between shrink-0 hidden md:flex shadow-[1px_0_3px_rgba(0,0,0,0.02)] select-none">
           <div className="p-3 overflow-y-auto scrollbar-hide space-y-4">
             {/* 3.1 Top-Level Core Items (Home, Balances, Transactions, Customers, Product Catalog) */}
             <nav className="space-y-0.5">
@@ -812,17 +795,17 @@ export const ShellLayout: React.FC = () => {
                     onClick={() => setActiveNav(item.id)}
                     className={`relative w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-all duration-150 ease-in-out cursor-pointer flex items-center justify-between group ${
                       isActive
-                        ? 'bg-[#001f5b]/10 text-[#001f5b] font-bold'
+                        ? 'bg-[#fce7e1] text-[#a9484e] font-bold'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.75 h-5 bg-[#001f5b] rounded-r-full" />
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.75 h-5 bg-[#a9484e] rounded-r-full" />
                     )}
                     <div className="flex items-center gap-2.5 truncate">
                       <Icon
                         className={`w-4 h-4 shrink-0 transition-colors ${
-                          isActive ? 'text-[#001f5b]' : 'text-slate-400 group-hover:text-slate-700'
+                          isActive ? 'text-[#a9484e]' : 'text-slate-400 group-hover:text-slate-700'
                         }`}
                       />
                       <span className="truncate">{item.label}</span>
@@ -851,7 +834,7 @@ export const ShellLayout: React.FC = () => {
                       onClick={() => setActiveNav(item.id)}
                       className={`relative w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-all duration-150 ease-in-out cursor-pointer flex items-center justify-between group ${
                         isActive
-                          ? 'bg-[#001f5b]/10 text-[#001f5b] font-bold'
+                          ? 'bg-[#fce7e1] text-[#a9484e] font-bold'
                           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
                       }`}
                     >
@@ -859,7 +842,7 @@ export const ShellLayout: React.FC = () => {
                         <Icon
                           className={`w-4 h-4 shrink-0 transition-colors ${
                             isActive
-                              ? 'text-[#001f5b]'
+                              ? 'text-[#a9484e]'
                               : 'text-slate-400 group-hover:text-slate-700'
                           }`}
                         />
@@ -894,7 +877,7 @@ export const ShellLayout: React.FC = () => {
                         onClick={() => toggleSection(section.key)}
                         className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer flex items-center justify-between group ${
                           hasActiveChild
-                            ? 'text-[#001f5b] font-semibold'
+                            ? 'text-[#a9484e] font-semibold'
                             : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
@@ -921,7 +904,7 @@ export const ShellLayout: React.FC = () => {
                                 onClick={() => setActiveNav(subItem.id)}
                                 className={`w-full text-left px-2 py-1 rounded text-xs transition-colors cursor-pointer flex items-center justify-between ${
                                   isSubActive
-                                    ? 'bg-[#001f5b]/10 text-[#001f5b] font-bold'
+                                    ? 'bg-[#fce7e1] text-[#a9484e] font-bold'
                                     : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium'
                                 }`}
                               >
@@ -945,7 +928,7 @@ export const ShellLayout: React.FC = () => {
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[#F8FAFC]">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[#f7f4ef]">
           <div className="max-w-6xl mx-auto">{renderCurrentPage()}</div>
         </main>
       </div>
@@ -1016,7 +999,7 @@ export const ShellLayout: React.FC = () => {
                     className="w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-slate-50 flex items-center justify-between group cursor-pointer"
                   >
                     <div>
-                      <div className="font-semibold text-slate-800 group-hover:text-[#001f5b]">
+                      <div className="font-semibold text-slate-800 group-hover:text-[#a9484e]">
                         {page.title}
                       </div>
                       <div className="text-[10px] text-slate-400">{page.category}</div>

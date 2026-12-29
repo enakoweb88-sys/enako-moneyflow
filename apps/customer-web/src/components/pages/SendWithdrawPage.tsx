@@ -46,15 +46,14 @@ export const SendWithdrawPage: React.FC = () => {
   useEffect(() => {
     if (!processing) return;
     const timer = window.setTimeout(() => {
-      const reference = `${mode === "withdraw" ? "WTH" : "TRF"}-${Date.now().toString().slice(-8)}`;
-      withdrawXaf(
+      const reference = withdrawXaf(
         numericAmount,
         fee,
         mode === "withdraw"
           ? selectedBeneficiary?.name || "Beneficiary"
           : recipient,
       );
-      setCompletedReference(reference);
+      if (reference) setCompletedReference(reference);
       setProcessing(false);
     }, 2600);
     return () => window.clearTimeout(timer);

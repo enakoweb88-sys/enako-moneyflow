@@ -43,8 +43,7 @@ export const BuyXafPage: React.FC = () => {
   };
 
   const finish = () => {
-    buyXaf(source, currency, xaf);
-    setStep(3);
+    if (buyXaf(source, currency, xaf)) setStep(3);
   };
 
   return (

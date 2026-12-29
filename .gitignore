@@ -20,6 +20,8 @@ supabase/.branches/
 # Environment files and credentials
 .env
 .env.local
+.env.staging
+.env.production
 .env.*.local
 *.pem
 *.key

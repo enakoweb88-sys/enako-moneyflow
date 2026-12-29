@@ -21,7 +21,6 @@ import {
   ArrowUpRight,
   Send,
   Users,
-  Wallet,
 } from "lucide-react";
 
 export const CustomerHeader: React.FC = () => {

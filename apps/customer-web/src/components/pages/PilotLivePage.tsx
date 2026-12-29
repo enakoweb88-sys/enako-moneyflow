@@ -45,12 +45,11 @@ export function PilotLivePage() {
   const [webhookUrl, setWebhookUrl] = useState("");
   const [webhookSecret, setWebhookSecret] = useState("");
   const [deliveries, setDeliveries] = useState<WebhookDelivery[]>([]);
-  const base =
-    process.env.NEXT_PUBLIC_MONEYFLOW_API_URL?.replace(/\/$/, "") ||
-    "http://localhost:8081";
+  const base = process.env.NEXT_PUBLIC_MONEYFLOW_API_URL?.replace(/\/$/, "");
 
   const accountApi = useCallback(
     async (path: string, init?: RequestInit) => {
+      if (!base) throw new Error("Customer API is not configured.");
       const session = await restoreSession();
       if (!session) throw new Error("Sign in again to manage Pilot Live keys.");
       const response = await fetch(`${base}${path}`, {
@@ -465,7 +464,7 @@ export function PilotLivePage() {
         </>
       )}
 
-      {section === "docs" && <PilotDocumentation base={base} />}
+      {section === "docs" && base && <PilotDocumentation base={base} />}
     </div>
   );
 }

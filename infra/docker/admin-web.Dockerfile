@@ -15,6 +15,9 @@ RUN pnpm install --frozen-lockfile
 
 COPY apps/admin-web ./apps/admin-web
 COPY packages ./packages
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_MONEYFLOW_API_URL
 RUN pnpm --filter @enako/admin-web run build
 
 FROM nginx:alpine AS runner

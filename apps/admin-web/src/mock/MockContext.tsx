@@ -23,13 +23,6 @@ import {
 } from './data'
 import { toast } from 'sonner'
 
-const EMPTY_CURRENT_USER: CurrentUser = {
-  id: '',
-  name: 'Administrator',
-  role: 'Administrator',
-  email: '',
-}
-
 const EMPTY_KPIS: DashboardKPIs = {
   remittanceVolumeToday: 0,
   withdrawalVolumeToday: 0,
@@ -42,7 +35,7 @@ const EMPTY_URGENT_ITEMS: UrgentAttentionItem[] = []
 
 interface MockContextType {
   currentUser: CurrentUser
-  setCurrentRole: (role: UserRole) => void
+  signOut: () => Promise<void>
   isNavAllowed: (navId: string) => boolean
 
   // Data collections
@@ -118,8 +111,11 @@ interface MockContextType {
 
 const MockContext = createContext<MockContextType | undefined>(undefined)
 
-export const MockProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<CurrentUser>(EMPTY_CURRENT_USER)
+export const MockProvider: React.FC<{
+  children: React.ReactNode
+  currentUser: CurrentUser
+  signOut: () => Promise<void>
+}> = ({ children, currentUser, signOut }) => {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [kycQueue, setKycQueue] = useState<KycReviewItem[]>([])
   const [remittances, setRemittances] = useState<Remittance[]>([])
@@ -136,11 +132,6 @@ export const MockProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([])
   const [staffUsers, setStaffUsers] = useState<StaffUser[]>([])
   const [systemSettings, setSystemSettings] = useState<SystemSetting[]>([])
-
-  const setCurrentRole = (role: UserRole) => {
-    setCurrentUser((prev) => ({ ...prev, role }))
-    toast.success(`Active role switched to: ${role}`)
-  }
 
   const isNavAllowed = (navId: string) => {
     const allowed = ROLE_PERMISSIONS[currentUser.role] || []
@@ -727,7 +718,7 @@ export const MockProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <MockContext.Provider
       value={{
         currentUser,
-        setCurrentRole,
+        signOut,
         isNavAllowed,
         kpis: EMPTY_KPIS,
         urgentItems: EMPTY_URGENT_ITEMS,

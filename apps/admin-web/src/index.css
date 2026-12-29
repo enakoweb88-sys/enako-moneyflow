@@ -9,11 +9,83 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
+    background-color: #f7f4ef;
     color: #0f172a;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .mf-panel {
+    background: #fffaf5;
+    border: 1px solid #eadfd8;
+    border-radius: 28px;
+    box-shadow: 0 18px 60px rgb(82 49 38 / 8%);
+  }
+
+  .mf-illustration {
+    position: relative;
+    min-height: 180px;
+    background: radial-gradient(ellipse at center, #fffaf5, #f9eee7 75%);
+  }
+
+  .mf-eyebrow {
+    color: #a9484e;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .mf-card {
+    border-radius: 22px;
+    background: white;
+    border: 1px solid #eae1da;
+    box-shadow: 0 8px 24px rgb(15 35 66 / 4%);
+  }
+
+  .mf-primary,
+  .mf-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .mf-primary {
+    background: #b34e54;
+    color: white;
+  }
+
+  .mf-primary:enabled:hover {
+    background: #9f3e45;
+  }
+  .mf-primary:disabled {
+    cursor: not-allowed;
+  }
+  .mf-secondary {
+    background: white;
+    border: 1px solid #e4d7ce;
+  }
+  .mf-secondary:hover {
+    background: #fff3ed;
+    border-color: #daafa5;
+  }
+  .mf-primary:focus-visible,
+  .mf-secondary:focus-visible {
+    outline: 3px solid #102a43;
+    outline-offset: 3px;
   }
 }
 
