@@ -37,19 +37,23 @@ export async function signInStaff(email: string, password: string): Promise<Curr
   const { error } = await staffAuth.signInWithPassword({ email, password })
   if (error) throw new Error('Staff sign-in failed. Check your email and password.')
   try {
-    const profile = await staffRequest<{
-      id: string
-      displayName: string
-      email: string
-      roles: string[]
-    }>('/api/v1/me')
-    const role = ALL_ROLES.find((name) =>
-      profile.roles.includes(name.toUpperCase().replace(/ /g, '_'))
-    )
-    if (!role) throw new Error('This account has no active staff role.')
-    return { id: profile.id, name: profile.displayName, email: profile.email, role }
+    return await readStaff()
   } catch (reason) {
     await staffAuth.signOut({ scope: 'local' })
     throw reason
   }
+}
+
+export async function readStaff(signal?: AbortSignal): Promise<CurrentUser> {
+  const profile = await staffRequest<{
+    id: string
+    displayName: string
+    email: string
+    roles: string[]
+  }>('/api/v1/me', signal)
+  const role = ALL_ROLES.find((name) =>
+    profile.roles.includes(name.toUpperCase().replace(/ /g, '_'))
+  )
+  if (!role) throw new Error('This account has no active staff role.')
+  return { id: profile.id, name: profile.displayName, email: profile.email, role }
 }
