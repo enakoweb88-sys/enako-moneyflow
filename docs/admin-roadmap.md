@@ -16,3 +16,14 @@ For every phase, test permissions, failure paths, persistence and the affected w
 10. Notifications, support cases and incident communication.
 
 Sequence is by work area. Keep live financial actions off until their controls, provider verification and reconciliation pass. Never simulate successful operations.
+
+## Phase 1 release record
+
+Backend 2b61a4d adds version 9 of the schema. The admin client uses Supabase TOTP and Render staff sessions. Administrators can invite verified non-customer accounts, manage roles, suspend and restore staff, terminate sessions, review security events and set a 5 to 30 minute inactivity limit. Existing administrator assignments are unchanged.
+
+- Each administrator should sign in separately. Scan the first QR privately with an authenticator and enter its six-digit code. Keep access to the device. For a lost device use the authorized Supabase account recovery process after identity verification.
+- Invitations need an existing confirmed Supabase account. Copy the single-use link and share privately within 24 hours. No email is sent automatically. Role replacement ends active sessions and cancels invitations issued by that staff member. Never share QR images, passwords or OTPs.
+- Security alerts appear in Audit & Security Alerts. This history starts at deployment. Pre-authentication password failures remain in Supabase Auth logs. Staff audit history covers MoneyFlow staff endpoints, not provider logs or future financial actions.
+- Local checks passed for role enforcement, expiry, session closure, invitations, settings and history against isolated PostgreSQL. Chrome checked enrollment and subsequent MFA using simulated API responses. Production sign-in and recovery must be verified by individual account holders.
+- Keep the live transaction pilot blocked until financial controls and reconciliation pass. Unsupported operations elsewhere in the admin app still need review in subsequent phases.
+  Production uses Supabase CLI migrations. Applied 20261229154005 through 20261229154009, verified both environment columns, four protected staff tables and two active administrator assignments. Do not switch this database to automatic Flyway migration without reconciling the two histories.

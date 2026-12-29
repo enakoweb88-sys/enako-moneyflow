@@ -218,7 +218,7 @@ export const ShellLayout: React.FC = () => {
       label: 'More',
       icon: MoreHorizontal,
       items: [
-        { id: 'audit-logs', label: 'Audit Trail' },
+        { id: 'audit-logs', label: 'Audit & Security Alerts' },
         { id: 'approvals', label: 'Maker-Checker Queue', count: approvalsCount },
         { id: 'kyc-review', label: 'KYC Reviews', count: kycCount },
         { id: 'fx-rates', label: 'FX Rate Matrix' },
@@ -245,7 +245,7 @@ export const ShellLayout: React.FC = () => {
     { id: 'fees', title: 'Tiered Fee Configurations', category: 'Billing' },
     { id: 'reconciliation', title: 'Bank & Telco Reconciliation', category: 'Billing' },
     { id: 'reports', title: 'Financial Balance Sheet & Reports', category: 'Reporting' },
-    { id: 'audit-logs', title: 'Immutable Audit Trail', category: 'Compliance' },
+    { id: 'audit-logs', title: 'Staff Audit History', category: 'Compliance' },
     { id: 'approvals', title: 'Dual Maker-Checker Work Queue', category: 'Compliance' },
     { id: 'kyc-review', title: 'Customer KYC Review Queue', category: 'Compliance' },
     { id: 'administration', title: 'Staff Directory & Entitlements', category: 'Apps' },

@@ -1,8 +1,13 @@
 export const idleLimit = 15 * 60_000
 export const checkInterval = 60_000
 
-export function sessionDecision(now: number, lastActivity: number, lastVerified: number) {
-  if (now - lastActivity >= idleLimit) return 'expire'
+export function sessionDecision(
+  now: number,
+  lastActivity: number,
+  lastVerified: number,
+  limit = idleLimit
+) {
+  if (now - lastActivity >= limit) return 'expire'
   if (now - lastVerified >= checkInterval) return 'verify'
   return 'continue'
 }

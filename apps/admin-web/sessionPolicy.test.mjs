@@ -18,3 +18,8 @@ test('reject account switches and role changes', () => {
   assert.ok(!sameAccess(user, { ...user, id: 'b' }))
   assert.ok(!sameAccess(user, { ...user, role: 'Operator' }))
 })
+
+test('respects the configured staff timeout', () => {
+  assert.equal(sessionDecision(300000, 0, 299999, 300000), 'expire')
+  assert.equal(sessionDecision(900000, 0, 899999, 1800000), 'continue')
+})

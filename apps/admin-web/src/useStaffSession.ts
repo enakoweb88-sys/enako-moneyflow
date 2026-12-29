@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { CurrentUser } from '@/mock/data'
-import { readStaff, staffAuth } from './staff'
+import { idleMinutes, readStaff, staffAuth } from './staff'
 import { sameAccess, sessionDecision } from './sessionPolicy'
 
 export function useStaffSession(staff: CurrentUser | null, end: (message: string) => void) {
@@ -20,9 +20,9 @@ export function useStaffSession(staff: CurrentUser | null, end: (message: string
     const check = async (activity = false, force = false) => {
       if (!active) return
       const now = Date.now()
-      const decision = sessionDecision(now, lastActivity, lastVerified)
+      const decision = sessionDecision(now, lastActivity, lastVerified, idleMinutes * 60000)
       if (decision === 'expire') {
-        close('Signed out after 15 minutes of inactivity.')
+        close('Signed out after ' + idleMinutes + ' minutes of inactivity.')
         return
       }
       if (activity) lastActivity = now
@@ -30,9 +30,9 @@ export function useStaffSession(staff: CurrentUser | null, end: (message: string
       checking = true
       const timeout = window.setTimeout(() => controller.abort(), 15000)
       try {
-        const current = await readStaff(controller.signal)
+        const current = await readStaff(controller.signal, lastActivity > lastVerified)
         if (!sameAccess(staff, current)) close(denied)
-        else lastVerified = Date.now()
+        else lastVerified = now
       } catch {
         close(denied)
       } finally {

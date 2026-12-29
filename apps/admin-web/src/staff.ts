@@ -15,45 +15,85 @@ export const staffAuth =
       }).auth
     : null
 
-export async function staffRequest<Result>(path: string, signal?: AbortSignal): Promise<Result> {
+export const staffPath = '/api/v1/admin/staff'
+export async function staffRequest<Result>(
+  path: string,
+  signal?: AbortSignal,
+  body?: unknown
+): Promise<Result> {
   const session = (await staffAuth?.getSession())?.data.session
   if (!session) throw new Error('Sign in with a staff account.')
   const response = await fetch(base + path, {
     signal,
     cache: 'no-store',
-    headers: { Authorization: 'Bearer ' + session.access_token },
+    method: body === undefined ? 'GET' : 'POST',
+    body: JSON.stringify(body),
+    headers: {
+      Authorization: 'Bearer ' + session.access_token,
+      'Content-Type': 'application/json',
+    },
   })
   if (!response.ok) {
-    if ([401, 403, 404].includes(response.status)) {
-      throw new Error('Staff access denied. Check your account permissions.')
-    }
+    if ([401, 403, 404].includes(response.status))
+      throw new Error('Access denied. Check your staff permissions or invitation.')
+    if (response.status === 409)
+      throw new Error('Invalid or outdated request. Refresh the directory.')
     throw new Error('MoneyFlow API unavailable.')
   }
-  return response.json()
+  const data = await response.text()
+  return (data ? JSON.parse(data) : undefined) as Result
 }
 
-export async function signInStaff(email: string, password: string): Promise<CurrentUser> {
+export type Challenge = { id: string; qr?: string }
+export async function challenge(
+  email: string,
+  password: string,
+  invite: string
+): Promise<Challenge> {
   if (!staffAuth) throw new Error('Staff authentication is not configured.')
   const { error } = await staffAuth.signInWithPassword({ email, password })
   if (error) throw new Error('Staff sign-in failed. Check your email and password.')
-  try {
-    return await readStaff()
-  } catch (reason) {
-    await staffAuth.signOut({ scope: 'local' })
-    throw reason
+  if (invite) {
+    if (!/^[a-f0-9-]{36}$/i.test(invite)) throw new Error('Invalid invitation link.')
+    await staffRequest(staffPath + '/eligibility/' + invite)
+  } else {
+    const profile = await staffRequest<{ roles: string[] }>('/api/v1/me')
+    if (!resolveRole(profile.roles)) throw new Error('No active staff role.')
   }
+  const factors = await staffAuth.mfa.listFactors()
+  if (factors.error) throw new Error('Could not check your authenticator.')
+  const factor = factors.data.totp[0]
+  if (factor) return { id: factor.id }
+  if (factors.data.all.some((f) => f.status === 'verified'))
+    throw new Error('Contact your administrator about your existing verification method.')
+  for (const f of factors.data.all) {
+    if (f.status === 'unverified' && f.friendly_name === 'MoneyFlow staff')
+      await staffAuth.mfa.unenroll({ factorId: f.id })
+  }
+  const enrollment = await staffAuth.mfa.enroll({
+    factorType: 'totp',
+    friendlyName: 'MoneyFlow staff',
+    issuer: 'E-NAKO MoneyFlow',
+  })
+  if (enrollment.error)
+    throw new Error('Authenticator enrollment failed. Contact your administrator.')
+  return { id: enrollment.data.id, qr: enrollment.data.totp.qr_code }
 }
-
-export async function readStaff(signal?: AbortSignal): Promise<CurrentUser> {
-  const profile = await staffRequest<{
-    id: string
-    displayName: string
-    email: string
-    roles: string[]
-  }>('/api/v1/me', signal)
-  const role = ALL_ROLES.find((name) =>
-    profile.roles.includes(name.toUpperCase().replace(/ /g, '_'))
-  )
-  if (!role) throw new Error('This account has no active staff role.')
+function resolveRole(roles: string[]) {
+  return ALL_ROLES.find((name) => roles.includes(name.toUpperCase().replace(/ /g, '_')))
+}
+export let idleMinutes = 15
+export async function readStaff(
+  signal?: AbortSignal,
+  activity = false,
+  login = false
+): Promise<CurrentUser> {
+  const { profile, minutes } = await staffRequest<{
+    profile: { id: string; displayName: string; email: string; roles: string[] }
+    minutes: number
+  }>(staffPath + (login ? '/login' : '/check?activity=' + activity), signal, {})
+  const role = resolveRole(profile.roles)
+  if (!role) throw new Error('No active staff role.')
+  idleMinutes = minutes
   return { id: profile.id, name: profile.displayName, email: profile.email, role }
 }
