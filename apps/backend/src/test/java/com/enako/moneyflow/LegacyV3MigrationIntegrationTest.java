@@ -32,7 +32,7 @@ class LegacyV3MigrationIntegrationTest {
 
             Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
 
-            assertEquals("8", jdbc.queryForObject(
+            assertEquals("9", jdbc.queryForObject(
                 "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1",
                 String.class));
             assertEquals(1, jdbc.queryForObject(

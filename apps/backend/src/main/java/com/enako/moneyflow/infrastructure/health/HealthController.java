@@ -29,6 +29,7 @@ public class HealthController {
                     "status", "UP",
                     "database", "UP",
                     "service", "moneyflow",
+                    "staffSecurityVersion", 1,
                     "timestamp", Instant.now().toString()
                 ));
             } else {
