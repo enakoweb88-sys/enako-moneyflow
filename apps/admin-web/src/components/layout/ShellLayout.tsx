@@ -144,7 +144,7 @@ export const ShellLayout: React.FC = () => {
     { id: 'transactions', label: 'Transactions', icon: ArrowLeftRight },
     { id: 'customers', label: 'Customers', icon: Users },
     { id: 'product-catalog', label: 'Product catalog', icon: BookOpen },
-  ]
+  ].filter((item) => isNavAllowed(item.id))
 
   // Starred Shortcuts pinned by admin
   const shortcutItems = [
@@ -156,7 +156,7 @@ export const ShellLayout: React.FC = () => {
     },
     { id: 'exceptions', label: 'Disputes & Exceptions', icon: AlertTriangle },
     { id: 'approvals', label: 'Dual-Approvals', icon: CheckSquare, count: approvalsCount },
-  ]
+  ].filter((item) => isNavAllowed(item.id))
 
   // Collapsible Products navigation hierarchy
   const productSections = [
@@ -225,6 +225,8 @@ export const ShellLayout: React.FC = () => {
       ],
     },
   ]
+    .map((group) => ({ ...group, items: group.items.filter((item) => isNavAllowed(item.id)) }))
+    .filter((group) => group.items.length > 0)
 
   // Quick Command Search Items
   const searchablePages = [
@@ -249,7 +251,7 @@ export const ShellLayout: React.FC = () => {
     { id: 'approvals', title: 'Dual Maker-Checker Work Queue', category: 'Compliance' },
     { id: 'kyc-review', title: 'Customer KYC Review Queue', category: 'Compliance' },
     { id: 'administration', title: 'Staff Directory & Entitlements', category: 'Apps' },
-  ]
+  ].filter((item) => isNavAllowed(item.id))
 
   const filteredSearchPages =
     searchQuery.trim() === ''
@@ -381,20 +383,22 @@ export const ShellLayout: React.FC = () => {
                 {/* 2. Workspace Navigation & Actions */}
                 <div className="space-y-0.5">
                   {/* Settings */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveNav('settings')
-                      setWorkspaceMenuOpen(false)
-                    }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-50 text-xs font-medium transition-colors cursor-pointer group"
-                  >
-                    <Settings
-                      className="w-4 h-4 text-slate-500 group-hover:text-slate-700"
-                      strokeWidth={1.75}
-                    />
-                    <span>Settings</span>
-                  </button>
+                  {isNavAllowed('settings') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveNav('settings')
+                        setWorkspaceMenuOpen(false)
+                      }}
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-50 text-xs font-medium transition-colors cursor-pointer group"
+                    >
+                      <Settings
+                        className="w-4 h-4 text-slate-500 group-hover:text-slate-700"
+                        strokeWidth={1.75}
+                      />
+                      <span>Settings</span>
+                    </button>
+                  )}
 
                   {/* Create */}
                   <div className="relative">
@@ -419,54 +423,62 @@ export const ShellLayout: React.FC = () => {
                         <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                           Create New
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveNav('manual-credit')
-                            setShowCreateSubmenu(false)
-                            setWorkspaceMenuOpen(false)
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
-                        >
-                          <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Manual credit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveNav('withdrawals')
-                            setShowCreateSubmenu(false)
-                            setWorkspaceMenuOpen(false)
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
-                        >
-                          <Wallet className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Initiate withdrawal</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveNav('customers')
-                            setShowCreateSubmenu(false)
-                            setWorkspaceMenuOpen(false)
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
-                        >
-                          <Users className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Add customer</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveNav('wallets-ledger')
-                            setShowCreateSubmenu(false)
-                            setWorkspaceMenuOpen(false)
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
-                        >
-                          <Layers className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Open ledger account</span>
-                        </button>
+                        {isNavAllowed('manual-credit') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveNav('manual-credit')
+                              setShowCreateSubmenu(false)
+                              setWorkspaceMenuOpen(false)
+                            }}
+                            className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
+                          >
+                            <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Manual credit</span>
+                          </button>
+                        )}
+                        {isNavAllowed('withdrawals') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveNav('withdrawals')
+                              setShowCreateSubmenu(false)
+                              setWorkspaceMenuOpen(false)
+                            }}
+                            className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
+                          >
+                            <Wallet className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Initiate withdrawal</span>
+                          </button>
+                        )}
+                        {isNavAllowed('customers') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveNav('customers')
+                              setShowCreateSubmenu(false)
+                              setWorkspaceMenuOpen(false)
+                            }}
+                            className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
+                          >
+                            <Users className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Add customer</span>
+                          </button>
+                        )}
+                        {isNavAllowed('wallets-ledger') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveNav('wallets-ledger')
+                              setShowCreateSubmenu(false)
+                              setWorkspaceMenuOpen(false)
+                            }}
+                            className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
+                          >
+                            <Layers className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Open ledger account</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -560,124 +572,142 @@ export const ShellLayout: React.FC = () => {
                 <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                   Quick Actions
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveNav('manual-credit')
-                    setQuickCreateOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Create manual credit</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveNav('withdrawals')
-                    setQuickCreateOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  <Wallet className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Initiate withdrawal</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveNav('customers')
-                    setQuickCreateOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  <Users className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Add customer</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveNav('wallets-ledger')
-                    setQuickCreateOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Open ledger account</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveNav('fx-rates')
-                    setQuickCreateOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  <TrendingUp className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Propose FX rate</span>
-                </button>
+                {isNavAllowed('manual-credit') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveNav('manual-credit')
+                      setQuickCreateOpen(false)
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
+                  >
+                    <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Create manual credit</span>
+                  </button>
+                )}
+                {isNavAllowed('withdrawals') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveNav('withdrawals')
+                      setQuickCreateOpen(false)
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
+                  >
+                    <Wallet className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Initiate withdrawal</span>
+                  </button>
+                )}
+                {isNavAllowed('customers') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveNav('customers')
+                      setQuickCreateOpen(false)
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
+                  >
+                    <Users className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Add customer</span>
+                  </button>
+                )}
+                {isNavAllowed('wallets-ledger') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveNav('wallets-ledger')
+                      setQuickCreateOpen(false)
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
+                  >
+                    <Layers className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Open ledger account</span>
+                  </button>
+                )}
+                {isNavAllowed('fx-rates') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveNav('fx-rates')
+                      setQuickCreateOpen(false)
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 hover:text-slate-900 cursor-pointer"
+                  >
+                    <TrendingUp className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Propose FX rate</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
 
           {/* Functional Icon Affordances: Apps, Help, Notifications, Settings */}
-          <button
-            type="button"
-            onClick={() => setActiveNav('administration')}
-            className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-            title="Apps & Admin"
-            aria-label="Apps"
-          >
-            <Grid className="w-4 h-4" />
-          </button>
-
-          <div className="relative">
+          {isNavAllowed('administration') && (
             <button
               type="button"
-              onClick={() => setHelpMenuOpen(!helpMenuOpen)}
+              onClick={() => setActiveNav('administration')}
               className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-              title="Help"
-              aria-label="Help"
+              title="Apps & Admin"
+              aria-label="Apps"
             >
-              <HelpCircle className="w-4 h-4" />
+              <Grid className="w-4 h-4" />
             </button>
-            {helpMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveNav('developers')
-                    setHelpMenuOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
-                >
-                  <span>API Documentation</span>
-                </button>
-              </div>
-            )}
-          </div>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveNav('approvals')}
-            className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer relative"
-            title="Notifications & Queues"
-            aria-label="Notifications"
-          >
-            <Bell className="w-4 h-4" />
-            {(approvalsCount > 0 || withdrawalsAttentionCount > 0) && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500" />
-            )}
-          </button>
+          {isNavAllowed('developers') && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setHelpMenuOpen(!helpMenuOpen)}
+                className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                title="Help"
+                aria-label="Help"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+              {helpMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50 animate-in fade-in zoom-in-95 duration-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveNav('developers')
+                      setHelpMenuOpen(false)
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center space-x-2 text-slate-700 cursor-pointer"
+                  >
+                    <span>API Documentation</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveNav('settings')}
-            className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-            title="Settings"
-            aria-label="Settings"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
+          {isNavAllowed('approvals') && (
+            <button
+              type="button"
+              onClick={() => setActiveNav('approvals')}
+              className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer relative"
+              title="Notifications & Queues"
+              aria-label="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {(approvalsCount > 0 || withdrawalsAttentionCount > 0) && (
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500" />
+              )}
+            </button>
+          )}
+
+          {isNavAllowed('settings') && (
+            <button
+              type="button"
+              onClick={() => setActiveNav('settings')}
+              className="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+              title="Settings"
+              aria-label="Settings"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          )}
 
           <span className="hidden lg:inline text-xs text-slate-600">{currentUser.role}</span>
 
@@ -732,48 +762,50 @@ export const ShellLayout: React.FC = () => {
             </nav>
 
             {/* 3.2 Pinned Shortcuts Group */}
-            <div>
-              <div className="flex items-center justify-between px-2.5 mb-1">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                  <Star className="w-3 h-3 text-amber-500 fill-amber-500/20" />
-                  <span>Shortcuts</span>
+            {shortcutItems.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between px-2.5 mb-1">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <Star className="w-3 h-3 text-amber-500 fill-amber-500/20" />
+                    <span>Shortcuts</span>
+                  </div>
                 </div>
+                <nav className="space-y-0.5">
+                  {shortcutItems.map((item) => {
+                    const isActive = activeNav === item.id
+                    const Icon = item.icon
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveNav(item.id)}
+                        className={`relative w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-all duration-150 ease-in-out cursor-pointer flex items-center justify-between group ${
+                          isActive
+                            ? 'bg-[#fce7e1] text-[#a9484e] font-bold'
+                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 truncate">
+                          <Icon
+                            className={`w-4 h-4 shrink-0 transition-colors ${
+                              isActive
+                                ? 'text-[#a9484e]'
+                                : 'text-slate-400 group-hover:text-slate-700'
+                            }`}
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </div>
+                        {item.count !== undefined && item.count > 0 && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">
+                            {item.count}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </nav>
               </div>
-              <nav className="space-y-0.5">
-                {shortcutItems.map((item) => {
-                  const isActive = activeNav === item.id
-                  const Icon = item.icon
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveNav(item.id)}
-                      className={`relative w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-all duration-150 ease-in-out cursor-pointer flex items-center justify-between group ${
-                        isActive
-                          ? 'bg-[#fce7e1] text-[#a9484e] font-bold'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <Icon
-                          className={`w-4 h-4 shrink-0 transition-colors ${
-                            isActive
-                              ? 'text-[#a9484e]'
-                              : 'text-slate-400 group-hover:text-slate-700'
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      {item.count !== undefined && item.count > 0 && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">
-                          {item.count}
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </nav>
-            </div>
+            )}
 
             {/* 3.3 Collapsible Products Group */}
             <div>

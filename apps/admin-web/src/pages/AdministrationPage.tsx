@@ -36,11 +36,20 @@ export function AdministrationPage({ initialTab }: { initialTab?: 'users' | 'set
     setSaving(true)
     setNotice('')
     try {
-      await staffRequest(staffPath, undefined, { action, ...fields })
+      const result = await staffRequest<{ emailStatus: string }>(staffPath, undefined, {
+        action,
+        ...fields,
+      })
+      const message = action === 'INVITE' ? 'Invitation created.' : 'Change saved.'
       setNotice(
-        action === 'INVITE'
-          ? 'Invitation created. Share the private link below with the recipient.'
-          : 'Change saved.'
+        message +
+          (result?.emailStatus === 'ACCEPTED'
+            ? ' Email accepted by the mail provider.'
+            : result?.emailStatus === 'NONE'
+              ? ''
+              : action === 'INVITE'
+                ? ' Email delivery was not confirmed. Copy and share the private link below.'
+                : ' Email delivery was not confirmed.')
       )
       await refetch()
     } catch (e) {
@@ -100,8 +109,8 @@ export function AdministrationPage({ initialTab }: { initialTab?: 'users' | 'set
           <div className="mf-panel p-6 space-y-4">
             <h1 className="text-2xl font-bold">Staff directory</h1>
             <p>
-              Invite a verified Supabase staff account. Customer accounts cannot accept invitations.
-              Links expire in 24 hours.
+              Use a dedicated staff email. New staff can create an account from their invitation.
+              Customer accounts cannot accept invitations. Links expire in 24 hours.
             </p>
             <form
               className="flex flex-wrap gap-3"

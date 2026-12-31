@@ -27,3 +27,11 @@ Backend 2b61a4d adds version 9 of the schema. The admin client uses Supabase TOT
 - Local checks passed for role enforcement, expiry, session closure, invitations, settings and history against isolated PostgreSQL. Chrome checked enrollment and subsequent MFA using simulated API responses. Production sign-in and recovery must be verified by individual account holders.
 - Keep the live transaction pilot blocked until financial controls and reconciliation pass. Unsupported operations elsewhere in the admin app still need review in subsequent phases.
   Production uses Supabase CLI migrations. Applied 20261229154005 through 20261229154009, verified both environment columns, four protected staff tables and two active administrator assignments. Do not switch this database to automatic Flyway migration without reconciling the two histories.
+
+## Phase 1B
+
+Staff onboarding uses the work email on a private invitation. New users register and confirm their address, then reopen the invitation, enter a display name and complete MFA. Existing verified staff candidates can sign in directly. Supabase controls verification and recovery emails. Allow https://enako-moneyflow-admin.vercel.app/ in Supabase Auth redirect URLs and test an authorized mailbox before relying on recovery.
+
+Resend handles invitations, activation confirmations to the inviter and access change alerts. Configure APP_EMAIL_RESEND_API_KEY and APP_EMAIL_FROM on Render using a verified sender. APP_EMAIL_REPLY_TO is optional. Provider acceptance does not prove inbox delivery. If email fails, copy the private link for the intended recipient only. Reissuing a link invalidates the old one.
+
+Seven role home pages filter shortcuts and navigation. Administrator counts use the staff directory. Unfinished financial sections remain previews. Staff authorization continues to be enforced by the API. No real email was sent in the isolated tests.

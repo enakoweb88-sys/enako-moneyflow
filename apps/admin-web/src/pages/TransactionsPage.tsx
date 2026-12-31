@@ -1,3 +1,4 @@
+import { useMock } from '@/mock/MockContext'
 import React, { useState } from 'react'
 import { ListPageTemplate } from '@/components/common/ListPageTemplate'
 import { Badge } from '@/components/ui/badge'
@@ -8,6 +9,7 @@ interface TransactionsPageProps {
 }
 
 export const TransactionsPage: React.FC<TransactionsPageProps> = ({ onNavigate }) => {
+  const { isNavAllowed } = useMock()
   const [activeTab, setActiveTab] = useState('all')
   const [activeStatus, setActiveStatus] = useState('all')
   const [searchVal, setSearchVal] = useState('')
@@ -63,18 +65,19 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ onNavigate }
     <ListPageTemplate
       title="Transactions"
       subtitle="The transaction feed is not connected."
-      primaryActionLabel="Create manual credit"
-      primaryActionShortcut="N"
-      onPrimaryAction={() => onNavigate('manual-credit')}
       tabs={TABS}
       activeTab={activeTab}
       onTabChange={setActiveTab}
-      infoBanner={{
-        message:
-          "Use Reconciliation's automated matching engine to resolve partner statement differences faster.",
-        linkText: 'Explore reconciliation runs',
-        onLinkClick: () => onNavigate('reconciliation'),
-      }}
+      infoBanner={
+        isNavAllowed('reconciliation')
+          ? {
+              message:
+                "Use Reconciliation's automated matching engine to resolve partner statement differences faster.",
+              linkText: 'Explore reconciliation runs',
+              onLinkClick: () => onNavigate('reconciliation'),
+            }
+          : undefined
+      }
       statusChips={STATUS_CHIPS}
       activeStatusChip={activeStatus}
       onStatusChipChange={setActiveStatus}
@@ -89,7 +92,9 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ onNavigate }
       emptyStateTitle="Transactions unavailable"
       emptyStateDescription="A connected transaction feed is required."
       emptyStateLinkText="View transaction documentation"
-      onEmptyStateLinkClick={() => onNavigate('developers')}
+      onEmptyStateLinkClick={
+        isNavAllowed('developers') ? () => onNavigate('developers') : undefined
+      }
     >
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">

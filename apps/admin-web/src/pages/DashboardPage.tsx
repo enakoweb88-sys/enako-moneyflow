@@ -1,131 +1,140 @@
-import React from 'react'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ClipboardCheck,
-  Inbox,
-  Landmark,
-  ShieldCheck,
-} from 'lucide-react'
+import { ArrowUpRight, ShieldCheck } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useMock } from '@/mock/MockContext'
+import type { UserRole } from '@/mock/data'
+import { idleMinutes, staffPath, staffRequest } from '@/staff'
 
-interface DashboardPageProps {
-  onNavigate: (navId: string) => void
+const workspaces: Record<UserRole, { title: string; tasks: [string, string, string][] }> = {
+  Administrator: {
+    title: 'Staff and security',
+    tasks: [
+      [
+        'administration',
+        'Staff directory',
+        'Invite staff, assign roles and review active accounts.',
+      ],
+      ['audit-logs', 'Security history', 'Review access changes, sign-ins and alerts.'],
+      ['settings', 'Session policy', 'Set the inactivity limit for your team.'],
+    ],
+  },
+  CEO: {
+    title: 'Executive overview',
+    tasks: [
+      ['analytics', 'Business activity', 'Review platform activity and trends.'],
+      ['reports', 'Financial reports', 'Find management reports.'],
+      ['customers', 'Customer base', 'Look up customer accounts.'],
+    ],
+  },
+  'Operations Manager': {
+    title: 'Daily operations',
+    tasks: [
+      ['customers', 'Customer directory', 'Check an account before reviewing a request.'],
+      ['approvals', 'Approval queue', 'Review pending operational decisions.'],
+      ['exceptions', 'Exceptions', 'Investigate discrepancies.'],
+    ],
+  },
+  'Finance Manager': {
+    title: 'Treasury and settlement',
+    tasks: [
+      ['wallets-ledger', 'Ledger', 'Inspect wallet movements.'],
+      ['reconciliation', 'Settlement review', 'Compare statements and postings.'],
+      ['fees', 'Pricing', 'Review fee schedules.'],
+    ],
+  },
+  'Compliance Officer': {
+    title: 'Compliance review',
+    tasks: [
+      ['kyc-review', 'Identity checks', 'Review submitted documents.'],
+      ['customers', 'Customer profiles', 'Find the customer behind a case.'],
+      ['exceptions', 'Cases', 'Review exceptions that require investigation.'],
+    ],
+  },
+  Operator: {
+    title: 'Transaction operations',
+    tasks: [
+      ['transactions', 'Transactions', 'Look up a payment reference.'],
+      ['withdrawals', 'Withdrawals', 'Review payout requests.'],
+      ['remittances', 'Remittances', 'Check transfer progress.'],
+    ],
+  },
+  'Customer Support': {
+    title: 'Customer assistance',
+    tasks: [
+      ['customers', 'Find a customer', 'Search the directory before answering a request.'],
+      ['transactions', 'Payment enquiries', 'Look up a reported transaction.'],
+      ['exceptions', 'Disputes', 'Review reported discrepancies.'],
+    ],
+  },
 }
-
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
-  const { urgentItems, currentUser, isNavAllowed } = useMock()
-  const metrics = [
-    {
-      label: 'Remittance volume today',
-      value: '—',
-      icon: Landmark,
-      tone: 'bg-[#d8eee7] text-[#246854]',
-    },
-    {
-      label: 'Withdrawal volume today',
-      value: '—',
-      icon: ArrowUpRight,
-      tone: 'bg-[#ffd9cf] text-[#a9484e]',
-    },
-    {
-      label: 'Pending approvals',
-      value: '—',
-      icon: ClipboardCheck,
-      tone: 'bg-[#fff0ce] text-[#845518]',
-    },
-    {
-      label: 'Open reconciliation items',
-      value: '—',
-      icon: ShieldCheck,
-      tone: 'bg-[#dfe6f6] text-[#385788]',
-    },
-  ]
-
-  const firstName = currentUser.name.trim().split(/\s+/)[0]
-
+export function DashboardPage({ onNavigate }: { onNavigate: (id: string) => void }) {
+  const { currentUser, isNavAllowed } = useMock()
+  const workspace = workspaces[currentUser.role]
+  const admin = currentUser.role === 'Administrator'
+  const { data, error } = useQuery({
+    queryKey: ['staff-directory'],
+    queryFn: ({ signal }) =>
+      staffRequest<{ people: { suspended: boolean }[]; invites: unknown[]; minutes: number }>(
+        staffPath,
+        signal
+      ),
+    enabled: admin,
+    retry: false,
+  })
   return (
-    <div className="mx-auto max-w-7xl space-y-6 pb-10 text-[#102a43]">
-      <section className="mf-panel grid overflow-hidden md:grid-cols-[1.6fr_1fr]">
-        <div className="self-center p-6 sm:p-9 lg:p-11">
-          <p className="mf-eyebrow">Operations dashboard</p>
-          <h1 className="mt-4 text-4xl font-bold leading-[1.08] tracking-[-.045em] [overflow-wrap:anywhere] lg:text-5xl">
-            Welcome back{firstName && ', ' + firstName}.
-          </h1>
-          <p className="mt-4 max-w-md text-sm leading-6 text-[#6f625d]">
-            Use the staff menu to access the tools available to your role.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {isNavAllowed('customers') && (
-              <button className="mf-primary" onClick={() => onNavigate('customers')}>
-                View customers <ArrowRight size={16} />
+    <div className="space-y-6">
+      <section className="mf-panel space-y-3 p-6 md:p-8">
+        <div className="mf-eyebrow">{currentUser.role}</div>
+        <h1 className="text-3xl font-bold tracking-tight text-[#102a43]">{workspace.title}</h1>
+        <p className="break-words">Welcome, {currentUser.name}</p>
+        <p className="flex gap-2 items-center text-sm text-emerald-800">
+          <ShieldCheck size={17} />
+          Authenticator verified &middot; {data?.minutes ?? idleMinutes} minute idle limit
+        </p>
+      </section>
+      {admin &&
+        (error ? (
+          <p role="alert">Staff counts unavailable.</p>
+        ) : data ? (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              [data.people.filter((p) => !p.suspended).length, 'Active staff'],
+              [data.people.filter((p) => p.suspended).length, 'Suspended'],
+              [data.invites.length, 'Open invitations'],
+            ].map(([value, label]) => (
+              <button
+                key={label}
+                onClick={() => onNavigate('administration')}
+                className="mf-panel p-5 text-left"
+              >
+                <span className="text-sm text-slate-600">{label}</span>
+                <strong className="block text-3xl mt-2">{value}</strong>
               </button>
-            )}
-          </div>
-        </div>
-        <div className="mf-illustration">
-          <img
-            src="/moneyflow-robot.png"
-            alt=""
-            className="absolute inset-0 h-full w-full object-contain p-4"
-          />
-        </div>
-      </section>
-
-      <section aria-labelledby="today">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="today" className="text-xl font-bold tracking-tight">
-            Today’s overview
-          </h2>
-          <p className="text-xs text-[#74635c]">Live reporting is not connected yet.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {metrics.map(({ label, value, icon: Icon, tone }) => (
-            <article key={label} className="mf-card flex flex-col items-start p-5">
-              <span className={'grid size-11 place-items-center rounded-2xl ' + tone}>
-                <Icon size={21} strokeWidth={1.8} />
-              </span>
-              <p className="mt-5 mb-2 text-sm font-medium text-[#58677a]">{label}</p>
-              <p className="mt-auto text-3xl font-bold tracking-[-.04em] tabular-nums [overflow-wrap:anywhere]">
-                {value}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="mf-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold tracking-tight">Needs attention</h2>
-          {isNavAllowed('approvals') && (
-            <button className="mf-secondary" onClick={() => onNavigate('approvals')}>
-              Open approvals <ArrowRight size={15} />
-            </button>
-          )}
-        </div>
-        {urgentItems.length === 0 ? (
-          <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[#faf6f1] p-5 text-sm text-[#6f625d]">
-            <Inbox className="shrink-0 text-[#a9484e]" /> No live operational items are available
-            yet.
+            ))}
           </div>
         ) : (
-          urgentItems.map((item) => (
+          <p>Loading staff counts...</p>
+        ))}
+      <h2 className="font-semibold text-lg">Your workspace</h2>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {workspace.tasks
+          .filter(([id]) => isNavAllowed(id))
+          .map(([id, title, detail]) => (
             <button
-              key={item.id}
-              disabled={!isNavAllowed(item.linkNav)}
-              onClick={() => onNavigate(item.linkNav)}
-              className="mt-3 flex w-full flex-wrap justify-between gap-3 rounded-xl bg-[#faf6f1] p-4 text-sm"
+              key={id}
+              onClick={() => onNavigate(id)}
+              className="mf-panel text-left p-6 hover:border-[#a9484e]"
             >
-              <span>
-                {item.type} · {item.reference}
+              <span className="flex items-center justify-between font-semibold text-[#102a43]">
+                {title}
+                <ArrowUpRight size={17} />
               </span>
-              <span>
-                {item.amount} · {item.age}
-              </span>
+              <span className="block text-sm text-slate-600 my-3">{detail}</span>
+              {!admin && id !== 'customers' && (
+                <span className="text-xs text-amber-800">Preview only</span>
+              )}
             </button>
-          ))
-        )}
-      </section>
+          ))}
+      </div>
     </div>
   )
 }

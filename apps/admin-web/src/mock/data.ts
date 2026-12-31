@@ -46,9 +46,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'fees',
     'reconciliation',
     'reports',
-    'audit-logs',
     'administration',
     'settings',
+    'audit-logs',
   ],
   'Operations Manager': [
     'dashboard',
@@ -65,7 +65,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'withdrawals',
     'approvals',
     'reports',
-    'audit-logs',
   ],
   'Finance Manager': [
     'dashboard',
@@ -83,7 +82,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'fees',
     'reconciliation',
     'reports',
-    'audit-logs',
   ],
   'Compliance Officer': [
     'dashboard',
@@ -94,7 +92,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'kyc-review',
     'remittances',
     'reports',
-    'audit-logs',
   ],
   Operator: [
     'dashboard',
@@ -130,8 +127,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'fees',
     'reconciliation',
     'reports',
-    'audit-logs',
-    'settings',
   ],
 }
 
