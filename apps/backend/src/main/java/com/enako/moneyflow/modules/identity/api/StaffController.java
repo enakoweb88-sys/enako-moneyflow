@@ -11,7 +11,10 @@ import org.springframework.web.bind.annotation.*;
 public class StaffController {
     private final StaffSecurity security;
 
-    public StaffController(StaffSecurity security) {
+    private final com.enako.moneyflow.modules.notification.application.ResendEmailService mail;
+
+    public StaffController(StaffSecurity security, com.enako.moneyflow.modules.notification.application.ResendEmailService mail) {
+        this.mail = mail;
         this.security = security;
     }
 
@@ -35,9 +38,19 @@ public class StaffController {
         security.eligible(jwt,invitation);
     }
 
+    private Map<String,String> notifyStaff(StaffSecurity.Notice notice) {
+        // The service transaction has committed before any external delivery attempt.
+        String result = notice == null ? "NONE" :
+            mail.staffMail(notice.email(),notice.subject(),notice.message(),notice.invitation());
+        return Map.of("emailStatus",result);
+    }
+
+    public record Acceptance(String name) {}
+
     @PostMapping("/accept/{invitation}")
-    public void accept(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID invitation) {
-        security.accept(jwt,invitation);
+    public Map<String,String> accept(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID invitation,
+        @RequestBody(required=false) Acceptance request) {
+        return notifyStaff(security.accept(jwt,invitation,request==null?null:request.name()));
     }
 
     @GetMapping
@@ -46,8 +59,8 @@ public class StaffController {
     }
 
     @PostMapping
-    public void change(@AuthenticationPrincipal Jwt jwt, @RequestBody StaffSecurity.Change change) {
-        security.change(jwt,change);
+    public Map<String,String> change(@AuthenticationPrincipal Jwt jwt, @RequestBody StaffSecurity.Change change) {
+        return notifyStaff(security.change(jwt,change));
     }
 
     @GetMapping("/events")

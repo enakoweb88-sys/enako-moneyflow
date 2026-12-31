@@ -31,7 +31,8 @@ public class ResendEmailService {
         this.apiKey = apiKey;
         this.from = from;
         this.replyTo = replyTo;
-        this.http = restTemplateBuilder.build();
+        this.http = restTemplateBuilder.setConnectTimeout(java.time.Duration.ofSeconds(4))
+            .setReadTimeout(java.time.Duration.ofSeconds(7)).build();
     }
 
     public void paymentActivationSubmitted(String recipient, String businessName) {
@@ -55,6 +56,45 @@ public class ResendEmailService {
         } catch (RestClientException exception) {
             // Email delivery must not undo a successfully recorded customer request.
             log.warn("Payment activation confirmation email could not be sent", exception);
+        }
+    }
+
+    private static final String PORTAL = "https://enako-moneyflow-admin.vercel.app/";
+
+    @jakarta.annotation.PostConstruct
+    void reportConfiguration() {
+        log.info("Staff mail configuration present: {}", configured());
+    }
+
+    private boolean configured() {
+        return !apiKey.isBlank() && !from.isBlank();
+    }
+
+    public String staffMail(String recipient, String subject, String message, java.util.UUID invitation) {
+        if (!configured()) return "UNCONFIGURED";
+        String url = PORTAL + (invitation == null ? "" : "#invite=" + invitation);
+        String label = invitation == null ? "Open staff portal" : "Accept invitation";
+        String html = "<div style='background:#f7f4ef;padding:32px;font:16px Arial;color:#102a43'>"
+            + "<div style='max-width:540px;margin:auto;background:white;padding:28px;border-radius:16px'>"
+            + "<b style='color:#a9484e'>E-NAKO MoneyFlow</b><h2>" + escape(subject) + "</h2><p>"
+            + escape(message) + "</p><p style='padding:16px 0'><a style='background:#102a43;color:white;"
+            + "padding:14px;border-radius:10px' href='" + url + "'>" + label + "</a></p>"
+            + "<small>Never share your password, authenticator code or invitation link. "
+            + "If this was unexpected, contact your administrator.</small></div></div>";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(apiKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        Map<String,Object> payload = new java.util.HashMap<>(Map.of(
+            "from", from, "to", new String[]{recipient}, "subject", subject,
+            "html", html, "text", message + "\n\n" + label + " " + url));
+        if (!replyTo.isBlank()) payload.put("reply_to",replyTo);
+        try {
+            var response = http.postForEntity("https://api.resend.com/emails",
+                new HttpEntity<>(payload,headers),String.class);
+            return response.getStatusCode().is2xxSuccessful() ? "ACCEPTED" : "FAILED";
+        } catch (RestClientException error) {
+            log.warn("Staff email submission failed ({})",error.getClass().getSimpleName());
+            return "FAILED";
         }
     }
 

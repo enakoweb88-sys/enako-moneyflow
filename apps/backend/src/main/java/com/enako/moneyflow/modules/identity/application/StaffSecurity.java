@@ -133,7 +133,9 @@ public class StaffSecurity {
 
     public record Change(String action, UUID id, String email, String role, Integer minutes) {}
 
-    public void change(Jwt jwt, Change command) {
+    public record Notice(String email, String subject, String message, UUID invitation) {}
+
+    public Notice change(Jwt jwt, Change command) {
         lockPolicy();
         UUID actor = access(jwt, true);
         String role = command.role();
@@ -150,8 +152,18 @@ public class StaffSecurity {
                 String email = command.email().strip().toLowerCase(Locale.ROOT);
                 valid(email.length()<=320 && email.matches("[^@\\s]+@[^@\\s]+[.][^@\\s]+"));
                 db.update("UPDATE staff_invitations SET closed_at=now() WHERE email=? AND closed_at IS NULL", email);
-                db.update("INSERT INTO staff_invitations(email,role,invited_by) VALUES (?,?::app_role,?)",email,role,actor);
+                valid(!Boolean.TRUE.equals(db.queryForObject("""
+                    SELECT EXISTS(SELECT 1 FROM auth.users u WHERE lower(u.email)=? AND
+                      (EXISTS(SELECT 1 FROM customers c WHERE c.profile_id=u.id)
+                       OR EXISTS(SELECT 1 FROM staff_role_assignments s WHERE s.profile_id=u.id)))
+                    """,Boolean.class,email)));
+                UUID invitation = db.queryForObject("""
+                    INSERT INTO staff_invitations(email,role,invited_by) VALUES (?,?::app_role,?) RETURNING id
+                    """,UUID.class,email,role,actor);
                 log(actor,"INVITE",email+" as "+role,true);
+                return new Notice(email,"Join E-NAKO MoneyFlow",
+                    "You are invited as " + role.replace('_',' ') + ". Use this email address to register or sign in. "
+                    + "Verify your email and set up an authenticator. This private link expires in 24 hours.",invitation);
             }
             case "CANCEL" -> {
                 valid(db.update("UPDATE staff_invitations SET closed_at=now() WHERE id=? AND closed_at IS NULL",target)==1);
@@ -176,9 +188,16 @@ public class StaffSecurity {
                 }
                 db.update("UPDATE staff_sessions SET ended_at=now() WHERE profile_id=? AND ended_at IS NULL",target);
                 log(actor,command.action(),target+" "+current+(role==null ? "" : " to "+role),true);
+                String description = switch(command.action()) {
+                    case "SUSPEND" -> "Your staff access has been suspended.";
+                    case "REVOKE" -> "Your staff sessions have been closed.";
+                    default -> "Your staff role is now " + role.replace('_',' ') + ". Sign in again to continue.";
+                };
+                return new Notice(users.currentUser(target).email(),"Staff access changed",description,null);
             }
             default -> valid(false);
         }
+        return null;
     }
 
     private void assign(UUID target, String role, UUID actor) {
@@ -205,14 +224,24 @@ public class StaffSecurity {
     }
 
     public void accept(Jwt jwt, UUID invitation) {
+        accept(jwt, invitation, null);
+    }
+
+    public Notice accept(Jwt jwt, UUID invitation, String name) {
         UUID actor = identity(jwt);
         lockPolicy();
         var row = invitationFor(actor,invitation);
         String email = (String)row.get("email");
         db.update("INSERT INTO profiles(id,email,display_name) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING",
             actor,email,email);
+        if(name!=null && !name.isBlank()){
+            valid(name.strip().length()<=100 && name.chars().noneMatch(Character::isISOControl));
+            db.update("UPDATE profiles SET display_name=?, updated_at=now() WHERE id=?", name.strip(),actor);
+        }
         assign(actor,(String)row.get("role"),(UUID)row.get("invited_by"));
         db.update("UPDATE staff_invitations SET closed_at=now() WHERE id=?",invitation);
         log(actor,"ACCEPT",email+" joined as "+row.get("role"),true);
+        return new Notice(users.currentUser((UUID)row.get("invited_by")).email(),
+            "Staff invitation accepted",email+" has activated their staff account.",null);
     }
 }
